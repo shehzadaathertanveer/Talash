@@ -1,0 +1,142 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth.js';
+import { getApiError } from '../services/api.js';
+
+const Register = () => {
+  const { register } = useAuth();
+  const navigate = useNavigate();
+
+  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' });
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const update = (field) => (event) => setForm((prev) => ({ ...prev, [field]: event.target.value }));
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError('');
+
+    if (form.name.trim().length < 2) {
+      setError('Please enter your full name.');
+      return;
+    }
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+    if (form.password.length < 8) {
+      setError('Password must be at least 8 characters.');
+      return;
+    }
+    if (form.password !== form.confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await register({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        password: form.password,
+      });
+      navigate('/dashboard', { replace: true });
+    } catch (err) {
+      setError(getApiError(err, 'Unable to create your account.'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="card p-7 sm:p-8">
+      <h1 className="font-display text-2xl font-bold tracking-tight text-white">Join TALASH</h1>
+      <p className="mt-2 text-sm text-zinc-400">Create a free account and start posting in seconds.</p>
+
+      {error && (
+        <div
+          role="alert"
+          className="mt-5 rounded-xl border border-red-400/25 bg-red-400/10 px-4 py-3 text-sm text-red-200"
+        >
+          {error}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
+        <div>
+          <label className="label" htmlFor="name">
+            Full name
+          </label>
+          <input
+            id="name"
+            autoComplete="name"
+            className="input"
+            placeholder="Ather Khan"
+            value={form.name}
+            onChange={update('name')}
+          />
+        </div>
+
+        <div>
+          <label className="label" htmlFor="email">
+            Email
+          </label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            className="input"
+            placeholder="you@example.com"
+            value={form.email}
+            onChange={update('email')}
+          />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="label" htmlFor="password">
+              Password
+            </label>
+            <input
+              id="password"
+              type="password"
+              autoComplete="new-password"
+              className="input"
+              placeholder="Min. 8 characters"
+              value={form.password}
+              onChange={update('password')}
+            />
+          </div>
+          <div>
+            <label className="label" htmlFor="confirmPassword">
+              Confirm
+            </label>
+            <input
+              id="confirmPassword"
+              type="password"
+              autoComplete="new-password"
+              className="input"
+              placeholder="Repeat password"
+              value={form.confirmPassword}
+              onChange={update('confirmPassword')}
+            />
+          </div>
+        </div>
+
+        <button type="submit" disabled={submitting} className="btn-primary w-full">
+          {submitting ? 'Creating account...' : 'Create account'}
+        </button>
+      </form>
+
+      <p className="mt-6 text-center text-sm text-zinc-400">
+        Already have an account?{' '}
+        <Link to="/login" className="font-semibold text-lime-300 hover:text-lime-200">
+          Log in
+        </Link>
+      </p>
+    </div>
+  );
+};
+
+export default Register;
