@@ -2,6 +2,7 @@ import { ArrowUpRight, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getCategory } from '../utils/constants.js';
 import { formatDistance, formatPriceLevel } from '../utils/format.js';
+import CategoryIcon from './CategoryIcon.jsx';
 import { Stars } from './StarRating.jsx';
 
 const PlaceCard = ({ place, selected = false, onSelect, onShowOnMap }) => {
@@ -15,21 +16,26 @@ const PlaceCard = ({ place, selected = false, onSelect, onShowOnMap }) => {
 
   return (
     <article
-      className={`group relative rounded-2xl border p-4 transition duration-200 sm:p-5 ${
+      className={`group relative rounded-xl border-[1.5px] p-4 transition duration-200 sm:p-5 ${
         selected
-          ? 'border-lime-300/60 bg-lime-300/[0.06] ring-1 ring-lime-300/30'
-          : 'border-white/10 bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.05]'
+          ? 'border-ink bg-cream shadow-[4px_4px_0_0_var(--color-vermilion)]'
+          : 'border-ink/15 bg-cream hover:border-ink/50 hover:shadow-[3px_3px_0_0_rgb(27_23_18_/_0.2)]'
       }`}
     >
       <div className="flex items-start gap-3.5 sm:gap-4">
         <button
           type="button"
           onClick={showOnMap}
-          className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border text-xl transition active:scale-95 sm:h-12 sm:w-12 sm:text-2xl ${category.badge}`}
+          className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-lg border-[1.5px] transition active:scale-95 sm:h-12 sm:w-12"
+          style={{
+            color: category.pin,
+            borderColor: `${category.pin}55`,
+            backgroundColor: `${category.pin}12`,
+          }}
           aria-label={`Show ${place.name} on the map`}
           title="Show on map"
         >
-          <span aria-hidden="true">{category.emoji}</span>
+          <CategoryIcon category={category.value} size={20} />
         </button>
 
         <div className="min-w-0 flex-1">
@@ -37,51 +43,61 @@ const PlaceCard = ({ place, selected = false, onSelect, onShowOnMap }) => {
             <button
               type="button"
               onClick={() => onSelect?.(place)}
-              className="min-w-0 text-left"
+              className="min-w-0 cursor-pointer text-left"
               title="Highlight on map"
             >
-              <h3 className="truncate font-display text-[15px] font-semibold text-zinc-50 transition group-hover:text-lime-200 sm:text-base">
+              <h3 className="truncate font-display text-[16px] leading-snug font-bold text-ink transition group-hover:text-vermilion-dark sm:text-[17px]">
                 {place.name}
               </h3>
             </button>
             {place.distanceKm != null && (
-              <span className="shrink-0 rounded-full border border-lime-300/20 bg-lime-300/10 px-2.5 py-1 text-[11px] font-semibold text-lime-200 sm:text-xs">
+              <span className="shrink-0 rounded border border-ink/20 bg-paper px-2 py-0.5 font-mono text-[10.5px] font-medium tracking-wide text-ink-soft">
                 {formatDistance(place.distanceKm)}
               </span>
             )}
           </div>
 
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-zinc-400 sm:text-xs">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-ink-soft sm:text-xs">
             {hasReviews ? (
               <>
                 <Stars value={place.rating} size={13} />
-                <span className="font-semibold text-amber-300">{Number(place.rating).toFixed(1)}</span>
+                <span className="font-semibold text-ochre">{Number(place.rating).toFixed(1)}</span>
                 <span>
                   ({place.reviewCount} {place.reviewCount === 1 ? 'review' : 'reviews'})
                 </span>
               </>
             ) : (
-              <span className="text-zinc-500">No reviews yet — be the first</span>
+              <span className="text-ink-mute">No reviews yet — be the first</span>
             )}
-            <span className="text-zinc-600" aria-hidden="true">
-              ·
+            <span className="text-ink/25" aria-hidden="true">
+              /
             </span>
             <span>{category.short}</span>
-            <span className="text-zinc-600" aria-hidden="true">
-              ·
+            <span className="text-ink/25" aria-hidden="true">
+              /
             </span>
-            <span className="font-medium text-zinc-300">{formatPriceLevel(place.priceLevel)}</span>
+            <span className="font-medium text-ink">{formatPriceLevel(place.priceLevel)}</span>
+            {place.source === 'osm' && (
+              <>
+                <span className="text-ink/25" aria-hidden="true">
+                  /
+                </span>
+                <span className="font-mono text-[9.5px] tracking-[0.12em] text-teal uppercase">
+                  OSM
+                </span>
+              </>
+            )}
           </div>
 
           {place.address ? (
-            <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-zinc-400">
-              <MapPin size={13} className="mt-0.5 shrink-0 text-zinc-500" aria-hidden="true" />
+            <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-ink-soft">
+              <MapPin size={13} className="mt-0.5 shrink-0 text-ink-mute" aria-hidden="true" />
               <span className="line-clamp-1">{place.address}</span>
             </p>
           ) : null}
 
           {place.description ? (
-            <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-zinc-400 sm:text-sm">
+            <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-ink-soft sm:text-sm">
               {place.description}
             </p>
           ) : null}
@@ -91,23 +107,23 @@ const PlaceCard = ({ place, selected = false, onSelect, onShowOnMap }) => {
               {(place.tags ?? []).slice(0, 3).map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full border border-white/5 bg-white/[0.04] px-2 py-0.5 text-[10px] text-zinc-400 sm:text-[11px]"
+                  className="rounded border border-ink/10 bg-paper px-1.5 py-0.5 font-mono text-[10px] text-ink-mute"
                 >
                   #{tag}
                 </span>
               ))}
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={showOnMap}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-zinc-300 transition hover:bg-white/5 hover:text-white"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-ink-soft transition hover:bg-sand hover:text-ink"
               >
                 <MapPin size={13} aria-hidden="true" /> Map
               </button>
               <Link
                 to={`/places/${place._id}`}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-lime-300 transition hover:bg-lime-300/10 hover:text-lime-200"
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-vermilion-dark transition hover:bg-vermilion/10 hover:text-ink"
               >
                 Details <ArrowUpRight size={14} aria-hidden="true" />
               </Link>

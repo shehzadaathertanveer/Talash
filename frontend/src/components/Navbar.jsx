@@ -6,23 +6,32 @@ import {
   LogOut,
   Menu,
   Plus,
-  Search,
   X,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
 import { initials } from '../utils/format.js';
 
 const navLinkClass = ({ isActive }) =>
-  `inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
-    isActive ? 'bg-white/10 text-lime-200' : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-100'
+  `inline-flex items-center gap-1.5 border-b-2 px-3 py-2 font-mono text-[11px] font-medium tracking-[0.14em] uppercase transition ${
+    isActive
+      ? 'border-vermilion text-ink'
+      : 'border-transparent text-ink-soft hover:border-ink/25 hover:text-ink'
   }`;
 
 const mobileLinkClass = ({ isActive }) =>
-  `flex items-center gap-2.5 rounded-xl px-3.5 py-3 text-sm font-medium transition ${
+  `flex items-center gap-2.5 rounded-md border px-3.5 py-3 text-sm font-medium transition ${
     isActive
-      ? 'bg-lime-300/10 text-lime-200'
-      : 'text-zinc-300 hover:bg-white/5 hover:text-white'
+      ? 'border-ink bg-ink text-paper'
+      : 'border-transparent text-ink-soft hover:border-ink/20 hover:bg-sand hover:text-ink'
   }`;
+
+const BrandMark = () => (
+  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-ink text-cream shadow-[2px_2px_0_0_var(--color-vermilion)]">
+    <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+      <path d="M12 1.5 14.5 9.5 22.5 12 14.5 14.5 12 22.5 9.5 14.5 1.5 12 9.5 9.5Z" />
+    </svg>
+  </span>
+);
 
 const Navbar = () => {
   const { user, loading, logout } = useAuth();
@@ -38,52 +47,57 @@ const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-zinc-950/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+    <header className="sticky top-0 z-50 border-b-[1.5px] border-ink/15 bg-paper/90 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:h-[4.5rem]">
         <Link
           to="/"
           onClick={closeMenu}
           className="flex shrink-0 items-center gap-2.5"
-          aria-label="TALASH home"
+          aria-label="TALASH home — Where your Talash ends"
         >
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-lime-300 text-zinc-950 shadow-[0_0_30px_-6px] shadow-lime-300/60">
-            <Search size={19} strokeWidth={2.6} aria-hidden="true" />
-          </span>
-          <span className="font-display text-lg font-bold tracking-tight text-white">
-            TALASH<span className="text-lime-300">.</span>
+          <BrandMark />
+          <span className="flex flex-col">
+            <span className="font-display text-[1.35rem] leading-none font-extrabold tracking-tight text-ink">
+              TALASH<span className="text-vermilion">.</span>
+            </span>
+            <span className="mt-1 hidden font-mono text-[8px] leading-none font-medium tracking-[0.2em] text-ink-mute uppercase sm:block">
+              Where your Talash ends
+            </span>
           </span>
         </Link>
 
         {/* Desktop navigation */}
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
           <NavLink to="/" end className={navLinkClass}>
-            <Compass size={15} aria-hidden="true" /> Explore
+            <Compass size={13} aria-hidden="true" /> Explore
           </NavLink>
           <NavLink to="/places/new" className={navLinkClass}>
-            <Plus size={15} aria-hidden="true" /> Add place
+            <Plus size={13} aria-hidden="true" /> Add place
           </NavLink>
           {user && (
             <NavLink to="/dashboard" className={navLinkClass}>
-              <LayoutDashboard size={15} aria-hidden="true" /> Dashboard
+              <LayoutDashboard size={13} aria-hidden="true" /> Dashboard
             </NavLink>
           )}
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
           {loading ? (
-            <div className="h-9 w-24 animate-pulse rounded-xl bg-white/10" />
+            <div className="h-9 w-24 animate-pulse rounded-md bg-ink/10" />
           ) : user ? (
             <>
-              <span className="hidden items-center gap-2 text-sm text-zinc-300 sm:flex">
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-lime-300/15 text-xs font-bold text-lime-200">
+              <span className="hidden items-center gap-2 sm:flex">
+                <span className="grid h-8 w-8 place-items-center rounded-full border-[1.5px] border-ink bg-cream font-mono text-[11px] font-semibold text-ink">
                   {initials(user.name)}
                 </span>
-                <span className="max-w-28 hidden truncate lg:inline">{user.name.split(' ')[0]}</span>
+                <span className="hidden max-w-28 truncate text-sm font-medium text-ink-soft lg:inline">
+                  {user.name.split(' ')[0]}
+                </span>
               </span>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="hidden items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-zinc-400 transition hover:bg-white/5 hover:text-zinc-100 md:inline-flex"
+                className="hidden items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-ink-soft transition hover:bg-sand hover:text-ink md:inline-flex"
               >
                 <LogOut size={15} aria-hidden="true" /> Log out
               </button>
@@ -92,15 +106,15 @@ const Navbar = () => {
             <>
               <Link
                 to="/login"
-                className="rounded-lg px-3 py-2 text-sm font-medium text-zinc-300 transition hover:bg-white/5 hover:text-white"
+                className="rounded-md px-2.5 py-2 font-mono text-[11px] font-medium tracking-[0.12em] text-ink-soft uppercase transition hover:text-ink sm:px-3"
               >
                 Log in
               </Link>
               <Link
                 to="/register"
-                className="rounded-lg bg-lime-300 px-3.5 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-lime-200"
+                className="rounded-md border-[1.5px] border-ink bg-vermilion px-3.5 py-2 text-xs font-semibold text-cream shadow-[2px_2px_0_0_var(--color-ink)] transition hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3px_3px_0_0_var(--color-ink)]"
               >
-                Join now
+                Join free
               </Link>
             </>
           )}
@@ -111,7 +125,7 @@ const Navbar = () => {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 bg-white/5 text-zinc-200 transition hover:bg-white/10 md:hidden"
+            className="grid h-9 w-9 place-items-center rounded-md border-[1.5px] border-ink/25 bg-cream text-ink transition hover:border-ink md:hidden"
           >
             {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
           </button>
@@ -122,7 +136,7 @@ const Navbar = () => {
       {menuOpen && (
         <div
           id="mobile-menu"
-          className="animate-fade-up border-t border-white/10 bg-zinc-950/95 px-4 pt-3 pb-5 backdrop-blur-xl md:hidden"
+          className="animate-fade-up border-t-[1.5px] border-ink/15 bg-cream px-4 pt-3 pb-5 md:hidden"
         >
           <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
             <NavLink to="/" end className={mobileLinkClass} onClick={closeMenu}>
@@ -139,22 +153,22 @@ const Navbar = () => {
           </nav>
 
           {user && (
-            <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3">
+            <div className="mt-4 flex items-center justify-between gap-3 rounded-md border-[1.5px] border-ink/15 bg-paper px-3.5 py-3">
               <span className="flex min-w-0 items-center gap-2.5">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-lime-300/15 text-xs font-bold text-lime-200">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-[1.5px] border-ink bg-cream font-mono text-[11px] font-semibold text-ink">
                   {initials(user.name)}
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-zinc-100">
+                  <span className="block truncate text-sm font-semibold text-ink">
                     {user.name}
                   </span>
-                  <span className="block truncate text-xs text-zinc-500">{user.email}</span>
+                  <span className="block truncate text-xs text-ink-mute">{user.email}</span>
                 </span>
               </span>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-zinc-300 transition hover:bg-white/5 hover:text-white"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-md border-[1.5px] border-ink/25 px-3 py-2 text-xs font-semibold text-ink-soft transition hover:border-ink hover:text-ink"
               >
                 <LogOut size={14} aria-hidden="true" /> Log out
               </button>

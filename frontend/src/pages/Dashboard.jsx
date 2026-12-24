@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  Compass,
   Download,
   Loader2,
   MapPin,
@@ -8,6 +9,7 @@ import {
   Plus,
   Star,
   Trash2,
+  WifiOff,
 } from 'lucide-react';
 import PlaceCard from '../components/PlaceCard.jsx';
 import { useAuth } from '../hooks/useAuth.js';
@@ -22,13 +24,15 @@ const formatAddedDate = (date) => {
 
 const StatCard = ({ icon, label, value, hint }) => (
   <div className="card flex items-start gap-3 p-4 sm:p-5">
-    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-lime-300/20 bg-lime-300/10 text-lime-200">
+    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border-[1.5px] border-ink/15 bg-paper text-vermilion">
       {icon}
     </span>
     <div className="min-w-0">
-      <p className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">{label}</p>
-      <p className="mt-0.5 font-display text-2xl leading-none font-bold text-white">{value}</p>
-      {hint && <p className="mt-1 text-xs text-zinc-500">{hint}</p>}
+      <p className="font-mono text-[10px] font-medium tracking-[0.14em] text-ink-mute uppercase">
+        {label}
+      </p>
+      <p className="mt-1 font-display text-2xl leading-none font-bold text-ink">{value}</p>
+      {hint && <p className="mt-1.5 text-xs text-ink-mute">{hint}</p>}
     </div>
   </div>
 );
@@ -96,17 +100,15 @@ const Dashboard = () => {
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-semibold tracking-[0.2em] text-lime-300/80 uppercase">
-            Dashboard
-          </p>
-          <h1 className="mt-1.5 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Hey {firstName} <span aria-hidden="true">👋</span>
+          <p className="eyebrow">Dashboard</p>
+          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            Hey {firstName}.
           </h1>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-zinc-400">
-            Manage the places you've added to TALASH and see how the community is rating them.
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
+            Manage the places you&apos;ve added to TALASH and see how the community is rating them.
           </p>
         </div>
-        <Link to="/places/new" className="btn-primary shrink-0 self-start sm:self-auto">
+        <Link to="/places/new" className="btn-accent shrink-0 self-start sm:self-auto">
           <Plus size={16} aria-hidden="true" /> Add a place
         </Link>
       </div>
@@ -133,18 +135,22 @@ const Dashboard = () => {
             icon={<Star size={18} aria-hidden="true" />}
             label="Average rating"
             value={avgRating}
-            hint={rated.length ? `Across ${rated.length} rated place${rated.length === 1 ? '' : 's'}` : 'No ratings yet'}
+            hint={
+              rated.length
+                ? `Across ${rated.length} rated place${rated.length === 1 ? '' : 's'}`
+                : 'No ratings yet'
+            }
           />
         </div>
       )}
 
       <section className="mt-8 sm:mt-10">
-        <div className="mb-4 flex items-center gap-3">
-          <h2 className="font-display text-lg font-semibold text-white sm:text-xl">
+        <div className="mb-4 flex items-center gap-3 border-b border-ink/12 pb-3">
+          <h2 className="font-display text-xl font-bold text-ink sm:text-2xl">
             Places you added
           </h2>
           {status === 'success' && (
-            <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs font-medium text-zinc-300">
+            <span className="rounded border border-ink/20 bg-cream px-2 py-0.5 font-mono text-[10px] font-medium text-ink-soft">
               {places.length}
             </span>
           )}
@@ -153,7 +159,7 @@ const Dashboard = () => {
         {error && (
           <div
             role="alert"
-            className="mb-5 rounded-xl border border-red-400/25 bg-red-400/10 px-4 py-3 text-sm text-red-200"
+            className="mb-5 rounded-lg border border-vermilion/30 bg-vermilion/10 px-4 py-3 text-sm text-vermilion-dark"
           >
             {error}
           </div>
@@ -164,7 +170,7 @@ const Dashboard = () => {
             {[0, 1, 2, 3].map((item) => (
               <div
                 key={item}
-                className="h-52 animate-pulse rounded-2xl border border-white/5 bg-white/[0.03]"
+                className="h-52 animate-pulse rounded-xl border-[1.5px] border-ink/10 bg-cream/70"
               />
             ))}
           </div>
@@ -172,13 +178,13 @@ const Dashboard = () => {
 
         {status === 'error' && (
           <div className="card flex flex-col items-center gap-3 px-6 py-14 text-center">
-            <span className="text-4xl" aria-hidden="true">
-              📡
+            <span className="grid h-12 w-12 place-items-center rounded-lg border-[1.5px] border-vermilion/30 bg-vermilion/10 text-vermilion">
+              <WifiOff size={22} aria-hidden="true" />
             </span>
-            <h3 className="font-display text-lg font-semibold text-white">
-              Couldn't load your places
+            <h3 className="font-display text-lg font-bold text-ink">
+              Couldn&apos;t load your places
             </h3>
-            <p className="max-w-sm text-sm text-zinc-400">{error}</p>
+            <p className="max-w-sm text-sm text-ink-soft">{error}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}
@@ -191,11 +197,11 @@ const Dashboard = () => {
 
         {status === 'success' && places.length === 0 && (
           <div className="card flex flex-col items-center gap-3 px-6 py-14 text-center">
-            <span className="text-4xl" aria-hidden="true">
-              🗺️
+            <span className="grid h-12 w-12 place-items-center rounded-lg border-[1.5px] border-ink/20 bg-paper text-ink-soft">
+              <Compass size={22} aria-hidden="true" />
             </span>
-            <h3 className="font-display text-lg font-semibold text-white">No places yet</h3>
-            <p className="max-w-md text-sm leading-relaxed text-zinc-400">
+            <h3 className="font-display text-lg font-bold text-ink">No places yet</h3>
+            <p className="max-w-md text-sm leading-relaxed text-ink-soft">
               Add the first place you know — your favourite chai stall, a trusted clinic, a tailor
               who never misses. Or explore your area and import nearby shops from OpenStreetMap in
               one tap.
@@ -217,7 +223,7 @@ const Dashboard = () => {
               <div key={place._id} className="flex flex-col gap-2">
                 <PlaceCard place={place} />
                 <div className="flex items-center justify-between gap-3 px-1.5">
-                  <span className="truncate text-xs text-zinc-500">
+                  <span className="truncate text-xs text-ink-mute">
                     {place.source === 'osm'
                       ? `Imported from OpenStreetMap · ${formatAddedDate(place.createdAt)}`
                       : `Added ${formatAddedDate(place.createdAt)}`}
@@ -226,7 +232,7 @@ const Dashboard = () => {
                     type="button"
                     onClick={() => handleDelete(place)}
                     disabled={deletingId === place._id}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-zinc-400 transition hover:bg-red-400/10 hover:text-red-200 disabled:opacity-50"
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold text-ink-soft transition hover:bg-vermilion/10 hover:text-vermilion-dark disabled:opacity-50"
                   >
                     {deletingId === place._id ? (
                       <Loader2 size={13} className="animate-spin" aria-hidden="true" />

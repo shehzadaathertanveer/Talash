@@ -1,15 +1,31 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Sora', 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --animate-fade-up: fade-up 0.5s ease-out both;
+  --font-sans: 'Space Grotesk', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', 'Cascadia Mono', Consolas, 'Courier New', monospace;
+
+  /* Warm print / street-atlas palette */
+  --color-paper: #f2ecdf;
+  --color-cream: #fbf8f0;
+  --color-sand: #e7decb;
+  --color-ink: #1b1712;
+  --color-ink-soft: #57503f;
+  --color-ink-mute: #877d6b;
+  --color-vermilion: #d9432b;
+  --color-vermilion-dark: #ad2f1b;
+  --color-ochre: #a86c0a;
+  --color-teal: #1f6b60;
+  --color-moss: #4b6a35;
+
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-pin-drop: pin-drop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-marquee: marquee 38s linear infinite;
 
   @keyframes fade-up {
     from {
       opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(10px);
     }
     to {
       opacity: 1;
@@ -20,11 +36,20 @@
   @keyframes pin-drop {
     from {
       opacity: 0;
-      transform: translateY(-14px) scale(0.85);
+      transform: translateY(-12px) scale(0.85);
     }
     to {
       opacity: 1;
       transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
     }
   }
 }
@@ -36,65 +61,95 @@
   }
 
   body {
-    @apply overflow-x-hidden bg-zinc-950 font-sans text-zinc-100 antialiased;
+    @apply overflow-x-hidden bg-paper font-sans text-ink antialiased;
+    /* faint survey-grid dots on warm paper */
+    background-image: radial-gradient(rgb(27 23 18 / 0.075) 0.7px, transparent 0.7px);
+    background-size: 20px 20px;
   }
 
   ::selection {
-    @apply bg-lime-300 text-zinc-950;
+    @apply bg-ink text-paper;
   }
 
   select.input {
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231b1712' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 0.9rem center;
-    padding-right: 2.4rem;
+    background-position: right 0.75rem center;
+    padding-right: 2.2rem;
   }
 
   select.input option {
-    @apply bg-zinc-900 text-zinc-100;
+    @apply bg-cream text-ink;
   }
 }
 
 @layer components {
   .input {
-    @apply w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-500 focus:border-lime-300/60 focus:bg-white/[0.07] focus:ring-2 focus:ring-lime-300/20;
+    @apply w-full rounded-md border-[1.5px] border-ink/25 bg-cream px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-ink-mute/80 focus:border-ink focus:ring-2 focus:ring-vermilion/25;
   }
 
   .input-sm {
-    @apply rounded-lg px-3 py-2 text-[13px];
+    @apply rounded-md px-3 py-2 text-[13px];
   }
 
   .label {
-    @apply mb-1.5 block text-xs font-semibold tracking-wider text-zinc-400 uppercase;
+    @apply mb-1.5 block font-mono text-[10px] font-medium tracking-[0.18em] text-ink-soft uppercase;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-lime-300 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-lime-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-300/50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-md border-[1.5px] border-ink bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion/50 disabled:cursor-not-allowed disabled:opacity-50;
+    box-shadow: 3px 3px 0 0 var(--color-vermilion);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 0 var(--color-vermilion);
+  }
+
+  .btn-primary:active:not(:disabled) {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 0 var(--color-vermilion);
+  }
+
+  .btn-accent {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-md border-[1.5px] border-ink bg-vermilion px-5 py-2.5 text-sm font-semibold text-cream transition focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion/50 disabled:cursor-not-allowed disabled:opacity-50;
+    box-shadow: 3px 3px 0 0 var(--color-ink);
+  }
+
+  .btn-accent:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 0 var(--color-ink);
+  }
+
+  .btn-accent:active:not(:disabled) {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 0 var(--color-ink);
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-zinc-100 transition hover:border-white/20 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-300/50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-md border-[1.5px] border-ink/30 bg-cream px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-ink hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion/40 disabled:cursor-not-allowed disabled:opacity-40;
   }
 
   .btn-sm {
-    @apply rounded-lg px-3 py-2 text-xs;
+    @apply px-3 py-1.5 text-xs;
   }
 
   .card {
-    @apply rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-sm;
+    @apply rounded-xl border border-ink/15 bg-cream;
+    box-shadow: 0 1px 0 rgb(27 23 18 / 0.05);
   }
 
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-zinc-400 transition hover:border-white/20 hover:text-zinc-100;
+    @apply inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-ink/20 bg-cream px-3 py-1.5 font-mono text-[11px] font-medium tracking-wide text-ink-soft uppercase transition hover:border-ink hover:text-ink;
   }
 
   .chip-active {
-    @apply border-lime-300/50 bg-lime-300/15 text-lime-200 hover:border-lime-300/60 hover:text-lime-100;
+    @apply border-ink bg-ink text-paper hover:border-ink hover:text-paper;
   }
 
-  .text-gradient {
-    @apply bg-linear-to-r from-lime-200 via-lime-300 to-emerald-300 bg-clip-text text-transparent;
+  .eyebrow {
+    @apply font-mono text-[11px] font-medium tracking-[0.2em] text-vermilion-dark uppercase;
   }
 
   .no-scrollbar {
@@ -105,15 +160,19 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+
+  .marquee-mask {
+    mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  }
 }
 
-/* ---------- Leaflet map theming (free Esri / OpenTopoMap tiles) ----------
+/* ---------- Leaflet map theming (free Esri Light Gray / OpenTopoMap tiles) ----------
    Leaflet's stylesheet is loaded with the lazy map chunk, after this file, so map
    overrides use a higher specificity than Leaflet's own single-class selectors. */
 
 body .leaflet-container {
-  background: #18181b;
-  font-family: inherit;
+  background: #e6dfcf;
+  font-family: var(--font-sans);
 }
 
 .leaflet-div-icon.talash-pin,
@@ -127,34 +186,34 @@ body .leaflet-container {
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 50% 50% 50% 0;
+  border-radius: 50% 50% 50% 5px;
   transform: rotate(-45deg);
-  background: #18181b;
-  border: 2px solid var(--pin, #bef264);
-  box-shadow: 0 8px 18px rgb(0 0 0 / 0.45);
+  background: var(--pin, #1b1712);
+  border: 2px solid #1b1712;
+  color: #fbf8f0;
+  box-shadow: 2px 3px 0 rgb(27 23 18 / 0.3);
   transition:
     transform 0.18s ease,
     box-shadow 0.18s ease,
     background-color 0.18s ease;
 }
 
-.talash-pin-inner > span {
+.talash-pin-inner svg {
+  width: 17px;
+  height: 17px;
   transform: rotate(45deg);
-  font-size: 15px;
-  line-height: 1;
 }
 
 .talash-pin-inner:hover {
-  transform: rotate(-45deg) scale(1.12);
+  transform: rotate(-45deg) scale(1.1);
 }
 
 .talash-pin-inner.is-active {
   transform: rotate(-45deg) scale(1.2);
-  background: #27272a;
-  border-color: var(--pin, #bef264);
+  background: var(--color-vermilion);
   box-shadow:
-    0 0 0 4px rgb(190 242 100 / 0.35),
-    0 10px 22px rgb(0 0 0 / 0.5);
+    0 0 0 3px rgb(217 67 43 / 0.28),
+    2px 4px 0 rgb(27 23 18 / 0.35);
 }
 
 .talash-user-dot-wrap {
@@ -166,26 +225,26 @@ body .leaflet-container {
   width: 16px;
   height: 16px;
   border-radius: 9999px;
-  background: #38bdf8;
-  border: 3px solid #0c4a6e;
+  background: var(--color-teal);
+  border: 3px solid #fbf8f0;
   box-shadow:
-    0 0 0 5px rgb(56 189 248 / 0.25),
-    0 0 16px rgb(56 189 248 / 0.7);
+    0 0 0 2px #1b1712,
+    0 0 0 8px rgb(31 107 96 / 0.22);
 }
 
 .leaflet-container .leaflet-popup-content-wrapper {
-  background: #18181b;
-  color: #f4f4f5;
-  border: 1px solid rgb(255 255 255 / 0.12);
-  border-radius: 14px;
-  box-shadow: 0 18px 40px rgb(0 0 0 / 0.55);
+  background: #fbf8f0;
+  color: #1b1712;
+  border: 1.5px solid #1b1712;
+  border-radius: 10px;
+  box-shadow: 4px 4px 0 rgb(27 23 18 / 0.85);
 }
 
 .leaflet-container .leaflet-popup-content {
   margin: 12px 14px;
   line-height: 1.45;
   font-size: 13px;
-  color: #f4f4f5;
+  color: #1b1712;
 }
 
 /* Leaflet gives every paragraph inside a popup a 17px margin — reset it */
@@ -194,13 +253,13 @@ body .leaflet-container {
 }
 
 .leaflet-container .leaflet-popup-tip {
-  background: #18181b;
-  border: 1px solid rgb(255 255 255 / 0.12);
+  background: #fbf8f0;
+  border: 1.5px solid #1b1712;
   box-shadow: none;
 }
 
 .leaflet-container .leaflet-popup .leaflet-popup-close-button {
-  color: #a1a1aa;
+  color: #57503f;
   top: 5px;
   right: 5px;
   width: 24px;
@@ -211,22 +270,22 @@ body .leaflet-container {
 }
 
 .leaflet-container .leaflet-popup a.leaflet-popup-close-button:hover {
-  color: #f4f4f5;
+  color: #1b1712;
 }
 
 .talash-popup {
   min-width: 12rem;
   max-width: 15rem;
-  color: #f4f4f5;
+  color: #1b1712;
 }
 
 .talash-popup-title {
   padding-right: 1.25rem;
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
-  line-height: 1.35;
-  color: #ffffff;
+  line-height: 1.25;
+  color: #1b1712;
 }
 
 .talash-popup-rating {
@@ -235,57 +294,61 @@ body .leaflet-container {
   gap: 6px;
   margin-top: 6px;
   font-size: 12px;
-  color: #a1a1aa;
+  color: #57503f;
 }
 
 .talash-popup-rating strong {
   font-weight: 600;
-  color: #fcd34d;
+  color: #a86c0a;
 }
 
 .talash-popup-meta {
   margin-top: 5px;
-  font-size: 12px;
-  color: #a1a1aa;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  color: #57503f;
 }
 
 .leaflet-container a.talash-popup-link {
   display: inline-block;
   margin-top: 8px;
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   font-weight: 600;
-  color: #bef264;
+  color: #ad2f1b;
   text-decoration: none;
 }
 
 .leaflet-container a.talash-popup-link:hover {
-  color: #ecfccb;
+  color: #1b1712;
+  text-decoration: underline;
 }
 
 .leaflet-control-attribution {
-  background: rgb(9 9 11 / 0.72) !important;
-  color: #a1a1aa !important;
+  background: rgb(251 248 240 / 0.85) !important;
+  color: #57503f !important;
   font-size: 10px;
   padding: 1px 6px;
-  border-top-left-radius: 8px;
+  border-top-left-radius: 6px;
 }
 
 .leaflet-control-attribution a {
-  color: #d9f99d !important;
+  color: #ad2f1b !important;
 }
 
 .leaflet-bar {
-  border: 1px solid rgb(255 255 255 / 0.1) !important;
-  border-radius: 10px !important;
+  border: 1.5px solid #1b1712 !important;
+  border-radius: 6px !important;
   overflow: hidden;
-  box-shadow: 0 8px 20px rgb(0 0 0 / 0.4) !important;
+  box-shadow: 2px 2px 0 rgb(27 23 18 / 0.35) !important;
 }
 
 .leaflet-bar a,
 .leaflet-bar a:hover {
-  background: #18181b !important;
-  color: #e4e4e7 !important;
-  border-bottom-color: rgb(255 255 255 / 0.1) !important;
+  background: #fbf8f0 !important;
+  color: #1b1712 !important;
+  border-bottom-color: rgb(27 23 18 / 0.15) !important;
 }
 
 .leaflet-bar a:last-child {
@@ -293,7 +356,5 @@ body .leaflet-container {
 }
 
 .leaflet-bar a:hover {
-  background: #27272a !important;
+  background: #e7decb !important;
 }
-
-

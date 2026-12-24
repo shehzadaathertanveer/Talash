@@ -53,19 +53,17 @@ const AddPlace = () => {
     <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
       <Link
         to="/"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-400 transition hover:text-lime-200"
+        className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium tracking-[0.12em] text-ink-soft uppercase underline decoration-ink/20 decoration-2 underline-offset-4 transition hover:text-ink hover:decoration-vermilion"
       >
-        <ArrowLeft size={16} aria-hidden="true" /> Back to explore
+        <ArrowLeft size={14} aria-hidden="true" /> Back to explore
       </Link>
 
-      <div className="mt-5">
-        <p className="text-[11px] font-semibold tracking-[0.2em] text-lime-300/80 uppercase">
-          Add a place
-        </p>
-        <h1 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
-          Put a place on the map
+      <div className="mt-6">
+        <p className="eyebrow">Add a place</p>
+        <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+          Put a place on the map.
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-400">
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">
           Know a great stall, shop or clinic that should be here? Drop a pin, add a few details and
           help people nearby find it.
         </p>
@@ -73,8 +71,8 @@ const AddPlace = () => {
 
       <div className="mt-7 grid gap-5 sm:gap-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-start">
         {/* Map picker */}
-        <section className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] lg:sticky lg:top-20">
-          <div className="relative isolate h-72 w-full sm:h-96 lg:h-[430px]">
+        <section className="overflow-hidden rounded-xl border-[1.5px] border-ink bg-cream shadow-[4px_4px_0_0_rgb(27_23_18_/_0.2)] lg:sticky lg:top-[5.5rem]">
+          <div className="relative isolate h-72 w-full border-b-[1.5px] border-ink/15 sm:h-96 lg:h-[430px]">
             <LocationPicker
               value={coords}
               onChange={handlePick}
@@ -82,7 +80,7 @@ const AddPlace = () => {
             />
           </div>
 
-          <div className="space-y-3 border-t border-white/10 p-4">
+          <div className="space-y-3 p-4">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -99,40 +97,40 @@ const AddPlace = () => {
               </button>
 
               {coords && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-lime-300/25 bg-lime-300/10 px-2.5 py-1 font-mono text-[11px] text-lime-200">
-                  <MapPin size={12} aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 rounded border border-ink/20 bg-paper px-2.5 py-1 font-mono text-[11px] text-ink-soft">
+                  <MapPin size={12} className="text-vermilion" aria-hidden="true" />
                   {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
                 </span>
               )}
             </div>
 
             {areaLabel && (
-              <p className="flex items-start gap-1.5 text-xs leading-relaxed text-zinc-300">
-                <MapPin size={13} className="mt-0.5 shrink-0 text-lime-300" aria-hidden="true" />
+              <p className="flex items-start gap-1.5 text-xs leading-relaxed text-ink-soft">
+                <MapPin size={13} className="mt-0.5 shrink-0 text-vermilion" aria-hidden="true" />
                 <span>
-                  Near <span className="font-medium text-zinc-100">{areaLabel}</span>
+                  Near <span className="font-semibold text-ink">{areaLabel}</span>
                 </span>
               </p>
             )}
 
             {geoError && (
-              <p role="alert" className="text-xs leading-relaxed text-red-300">
+              <p role="alert" className="text-xs leading-relaxed text-vermilion-dark">
                 {geoError}
               </p>
             )}
 
-            <p className="text-xs leading-relaxed text-zinc-500">
-              <span className="font-medium text-zinc-400">Tap the map</span> to drop the pin, or{' '}
-              <span className="font-medium text-zinc-400">drag the pin</span> to fine-tune the exact
-              spot. Zoom in for precision.
+            <p className="text-xs leading-relaxed text-ink-mute">
+              <span className="font-semibold text-ink-soft">Tap the map</span> to drop the pin, or{' '}
+              <span className="font-semibold text-ink-soft">drag the pin</span> to fine-tune the
+              exact spot. Zoom in for precision.
             </p>
           </div>
         </section>
 
         {/* Form */}
         <section className="card p-5 sm:p-6">
-          <h2 className="font-display text-lg font-semibold text-white">Place details</h2>
-          <p className="mt-1 text-sm text-zinc-400">
+          <h2 className="font-display text-xl font-bold text-ink">Place details</h2>
+          <p className="mt-1 text-sm text-ink-soft">
             You can add a place without a pin yet — just pick its location on the map first.
           </p>
           <div className="mt-5">

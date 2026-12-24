@@ -1,4 +1,4 @@
-# TALASH — Find anything nearby
+# TALASH — Where your Talash ends
 
 **TALASH** is a free, open-data **hyperlocal discovery** app. You are somewhere new and want
 something — a shappata role, a pharmacy, a mobile repair shop, a tailor — TALASH shows every
@@ -17,12 +17,15 @@ TALASH/
 ## Features
 
 - **Nearby geo search** — MongoDB `2dsphere` `$geoNear` within 1–50 km of any point on Earth.
-- **Keyword search** — matches name, description, tags, address and category
-  (try `shappata role`, `pharmacy`, `mobile repair`, `coffee`).
+- **Real keyword search** — multi-word queries must all match (name, description, tags, address,
+  category or a category alias) across TALASH's own MongoDB data **and** live OpenStreetMap
+  results for the chosen radius (try `shappata role`, `pharmacy`, `biryani`, `mobile repair`,
+  `coffee`). Live results are auto-imported (idempotent by `osmId`) and cached, so searching works
+  for any place on Earth — not just seeded cities.
 - **Category filters** — food, cafés, grocery, pharmacy, health, electronics, fashion, furniture,
   services, education, other.
 - **Sorting** — nearest first, top rated, most reviewed, price low→high, price high→low, newest.
-- **Live map** — Leaflet with free Esri Dark Gray Canvas tiles (automatic OpenTopoMap fallback),
+- **Live map** — Leaflet with free Esri Light Gray Canvas tiles (automatic OpenTopoMap fallback),
   custom category pins, search-radius circle, "you are here" dot, map popups and mobile List / Map
   switch.
 - **Anywhere on Earth** — browser geolocation on load (with friendly fallback), a free area / city
@@ -35,18 +38,20 @@ TALASH/
 - **Reviews & ratings** — 1–5 stars, one review per user per place (post, update, delete), live
   average rating + review count kept in sync; paginated review list.
 - **Accounts** — JWT auth (register, log in, session restore, protected routes).
-- **Fully responsive dark UI** — mobile-first layout with a bottom-friendly list/map switch,
-  horizontally scrollable category pills, desktop split list + sticky map, accessible labels and
-  focus states.
+- **Warm print / street-atlas design** — editorial serif + grotesk + mono typography (self-hosted
+  Fraunces, Space Grotesk, IBM Plex Mono), paper background, vermilion accents, custom line glyphs,
+  tagline “Where your Talash ends.”, mobile-first layout with a list/map switch, desktop split
+  list + sticky map, accessible labels and focus states.
 
 ## Free services (no API keys, no billing)
 
 | Purpose | Providers (automatic fallback) | Caching |
 | --- | --- | --- |
-| Place discovery | OpenStreetMap Overpass mirrors: `maps.mail.ru`, `overpass-api.de`, `overpass.kumi.systems`, `overpass.private.coffee` | 10 min memory + MongoDB |
+| Live keyword search | Nominatim (OpenStreetMap, bounded to the search radius) → Overpass tag/name search across mirrors | 10 min memory + MongoDB |
+| Area import (Overpass) | `overpass-api.de`, `z.overpass-api.de`, `maps.mail.ru`, `overpass.osm.ch`, `kumi.systems`, `private.coffee` (tried in order) | 10 min memory + MongoDB |
 | Area search | Photon (komoot) → Nominatim (OpenStreetMap) | 10 min |
 | Reverse geocoding | Photon → Nominatim | 30 min |
-| Map tiles | Esri Dark Gray Canvas (free, no key) → OpenTopoMap fallback | Browser cache |
+| Map tiles | Esri Light Gray Canvas (free, no key) + labels → OpenTopoMap fallback | Browser cache |
 
 Every upstream call has a timeout and falls back to the next provider, so the app keeps working
 from different networks and regions. No ads, no tracking, no paid APIs.
@@ -57,7 +62,7 @@ from different networks and regions. No ads, no tracking, no paid APIs.
 
 ```
 components/   Navbar, Footer, AreaSearch, BaseTileLayer, MapView, LocationPicker,
-              PlaceCard, PlaceForm, ReviewForm, StarRating
+              PlaceCard, PlaceForm, ReviewForm, StarRating, CategoryIcon
 context/      AuthContext (session state) + auth.context
 hooks/        useAuth, useGeolocation
 layouts/      MainLayout, AuthLayout
@@ -65,7 +70,7 @@ pages/        Home, PlaceDetails, AddPlace, Dashboard, Login, Register, NotFound
 routes/       AppRoutes (lazy-loaded routes + Suspense), ProtectedRoute
 services/     api (axios + JWT interceptor + error helper), auth.service,
               place.service, geo.service
-utils/        constants (categories, sort, radius, tile sources), format
+utils/        constants (categories, sort, radius, tile sources), format, glyphs
 ```
 
 **Backend** (`backend/src`)
@@ -73,10 +78,11 @@ utils/        constants (categories, sort, radius, tile sources), format
 ```
 config/       env.js (env validation), db.js (Mongo connection)
 models/       User, Place (GeoJSON + 2dsphere + sparse osmId), Review (unique per user/place)
-controllers/  auth, place (geo search, CRUD, OSM import), review (upsert/delete), geo
+controllers/  auth, place (geo search, live search, CRUD, OSM import), review (upsert/delete), geo
 routes/       auth, place, review, geo, index
 middleware/   auth.middleware (JWT protect), error.middleware (404 + central errors)
-utils/        generateToken, recalculatePlaceRating, osm (Overpass), geocode (Photon/Nominatim), cache
+utils/        generateToken, recalculatePlaceRating, osm (Overpass + Nominatim mapping),
+              poiSearch (live bounded POI search), geocode (Photon/Nominatim), cache
 app.js        Express app (cors, json, routes, error handlers)
 server.js     HTTP server + graceful shutdown
 seed.js       Demo data seeder
@@ -136,7 +142,7 @@ Base URL: `http://localhost:5050/api`
 | `GET` | `/auth/me` | Bearer | Current user |
 | `GET` | `/geo/search?q=` | – | Area / city autocomplete (Photon → Nominatim) |
 | `GET` | `/geo/reverse?lat=&lng=` | – | Human-readable area name for coordinates |
-| `GET` | `/places` | – | Nearby places. Query: `lat`, `lng`, `radius` (0.5–50 km), `search`, `category`, `sort` (`distance`\|`rating`\|`reviews`\|`price_asc`\|`price_desc`\|`newest`), `page`, `limit` (max 50) → `{ items, pagination, center, radiusKm, sort }` |
+| `GET` | `/places` | – | Nearby places. Query: `lat`, `lng`, `radius` (0.5–50 km), `search`, `category`, `sort` (`distance`\|`rating`\|`reviews`\|`price_asc`\|`price_desc`\|`newest`), `page`, `limit` (max 50), `live=1` (pull matching real places from OpenStreetMap when searching or when the area has few places; failures never break the request) → `{ items, pagination, center, radiusKm, sort, live }` where `live` is `null` or `{ source: 'openstreetmap', fetched, imported, error }` |
 | `GET` | `/places/mine` | Bearer | Places added by the current user |
 | `POST` | `/places/import-osm` | Bearer | Import nearby POIs from OpenStreetMap `{ lat, lng, radiusKm }` (clamped 0.3–10 km) → `{ fetched, imported, alreadyKnown }` |
 | `GET` | `/places/:id` | – | Single place with `addedBy.name` |
@@ -156,6 +162,10 @@ Responses follow `{ success: true, data }` or `{ success: false, message, errors
   by Mongoose. The seeder uses `deleteMany` + `syncIndexes()` (never `dropDatabase`) so indexes stay.
 - Imported places have `source: 'osm'` and a unique `osmId` (e.g. `node/123`), so re-importing is
   idempotent. User-added places have `source: 'user'` and `addedBy` set.
+- Live keyword search runs Nominatim bounded to the search radius (viewbox, patched by 18%) and
+  falls back to an Overpass name/tag search across the mirror chain. Only real POI categories are
+  kept, results are filtered to the radius, cached for 10 minutes and upserted into MongoDB so
+  normal sorting, pagination and reviews apply to them too.
 
 ## Verification
 

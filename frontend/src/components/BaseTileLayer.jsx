@@ -2,10 +2,10 @@ import { useRef, useState } from 'react';
 import { TileLayer } from 'react-leaflet';
 import { TILE_SOURCES } from '../utils/constants.js';
 
-// Free Esri Dark Gray Canvas tiles (base + place labels) with an automatic switch
-// to OpenTopoMap if several tiles fail to load (e.g. a tile CDN is blocked).
+// Free Esri Light Gray Canvas tiles (base + place labels) that sit quietly under the
+// warm paper palette, with an automatic switch to OpenTopoMap if several tiles fail.
 const BaseTileLayer = () => {
-  const [source, setSource] = useState(TILE_SOURCES.dark);
+  const [source, setSource] = useState(TILE_SOURCES.light);
   const errors = useRef(0);
 
   const handleTileError = () => {

@@ -13,13 +13,13 @@ export const Stars = ({ value = 0, size = 14, className = '' }) => {
       role="img"
       aria-label={`Rated ${Number(value).toFixed(1)} out of 5`}
     >
-      <span className="flex gap-0.5 text-zinc-700">
+      <span className="flex gap-0.5 text-ink/15">
         {STARS.map((star) => (
           <Star key={star} size={size} fill="currentColor" strokeWidth={0} className="shrink-0" />
         ))}
       </span>
       <span
-        className="absolute inset-0 flex gap-0.5 overflow-hidden text-amber-400"
+        className="absolute inset-0 flex gap-0.5 overflow-hidden text-ochre"
         style={{ width: `${percent}%` }}
         aria-hidden="true"
       >
@@ -54,8 +54,8 @@ export const StarPicker = ({ value = 0, onChange, size = 28 }) => {
           onMouseEnter={() => setHovered(star)}
           onFocus={() => setHovered(star)}
           onBlur={() => setHovered(0)}
-          className={`rounded-md p-0.5 transition ${
-            star <= active ? 'scale-105 text-amber-400' : 'text-zinc-600 hover:text-zinc-400'
+          className={`cursor-pointer rounded-md p-0.5 transition ${
+            star <= active ? 'scale-105 text-ochre' : 'text-ink/20 hover:text-ink/40'
           }`}
         >
           <Star size={size} fill={star <= active ? 'currentColor' : 'none'} strokeWidth={1.6} />

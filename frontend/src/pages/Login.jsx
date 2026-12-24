@@ -37,16 +37,19 @@ const Login = () => {
   };
 
   return (
-    <div className="card p-7 sm:p-8">
-      <h1 className="font-display text-2xl font-bold tracking-tight text-white">Welcome back</h1>
-      <p className="mt-2 text-sm text-zinc-400">
-        Log in to add places, import nearby shops and write reviews.
+    <div className="card border-t-[3px] border-t-vermilion p-6 sm:p-8">
+      <p className="eyebrow">Welcome back</p>
+      <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+        Log in to TALASH
+      </h1>
+      <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+        Add places, import nearby shops and write reviews for your neighbourhood.
       </p>
 
       {error && (
         <div
           role="alert"
-          className="mt-5 rounded-xl border border-red-400/25 bg-red-400/10 px-4 py-3 text-sm text-red-200"
+          className="mt-5 rounded-lg border border-vermilion/30 bg-vermilion/10 px-4 py-3 text-sm text-vermilion-dark"
         >
           {error}
         </div>
@@ -83,28 +86,28 @@ const Login = () => {
           />
         </div>
 
-        <button type="submit" disabled={submitting} className="btn-primary w-full">
+        <button type="submit" disabled={submitting} className="btn-accent w-full">
           {submitting ? 'Logging in...' : 'Log in'}
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-zinc-400">
+      <p className="mt-6 text-center text-sm text-ink-soft">
         New to TALASH?{' '}
         <Link
           to="/register"
           state={location.state}
-          className="font-semibold text-lime-300 hover:text-lime-200"
+          className="font-semibold text-vermilion-dark underline decoration-vermilion/40 decoration-2 underline-offset-2 transition hover:text-ink"
         >
           Create an account
         </Link>
       </p>
 
-      <p className="mt-4 rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2 text-center text-xs text-zinc-500">
+      <p className="mt-4 rounded-lg border border-dashed border-ink/25 bg-paper px-3 py-2 text-center text-xs text-ink-soft">
         Try the demo account:{' '}
         <button
           type="button"
           onClick={() => setForm({ email: 'demo@talash.app', password: 'talash1234' })}
-          className="font-medium text-lime-300 underline-offset-2 hover:underline"
+          className="cursor-pointer font-mono text-[11px] font-medium text-vermilion-dark underline underline-offset-2 hover:text-ink"
         >
           demo@talash.app / talash1234
         </button>

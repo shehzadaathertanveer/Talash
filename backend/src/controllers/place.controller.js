@@ -2,8 +2,35 @@ import mongoose from 'mongoose';
 import { Place, PLACE_CATEGORIES } from '../models/Place.js';
 import { Review } from '../models/Review.js';
 import { fetchOsmPlaces } from '../utils/osm.js';
+import { searchOsmPlaces } from '../utils/poiSearch.js';
 
 const SORT_OPTIONS = ['distance', 'rating', 'reviews', 'price_asc', 'price_desc', 'newest'];
+
+const SEARCH_STOP_WORDS = new Set([
+  'near', 'me', 'in', 'at', 'the', 'a', 'an', 'best', 'top', 'good', 'cheap', 'around', 'close',
+  'please', 'find', 'any', 'my', 'of', 'and', 'or', 'for', 'to', 'with', 'shop', 'store',
+]);
+
+// Everyday words that map to a category, so searching "pharmacy" also finds a pharmacy
+// whose OSM name is in Urdu or uses "medical store".
+const CATEGORY_ALIASES = {
+  food: ['restaurant', 'restaurants', 'eatery', 'dhaba', 'fast food', 'street food'],
+  cafe: ['cafe', 'cafes', 'café', 'coffee', 'chai', 'tea'],
+  grocery: ['grocery', 'groceries', 'kiryana', 'supermarket', 'mart', 'general store'],
+  pharmacy: ['pharmacy', 'pharmacies', 'medical', 'medicos', 'medicine', 'chemist', 'dawai'],
+  health: ['hospital', 'clinic', 'doctor', 'doctors', 'dentist'],
+  electronics: ['mobile', 'mobiles', 'phone', 'phones', 'electronics', 'computer', 'laptop'],
+  fashion: ['clothes', 'clothing', 'fashion', 'tailor', 'darzi', 'boutique'],
+  furniture: ['furniture', 'hardware'],
+  services: ['repair', 'repairs', 'salon', 'barber', 'beauty', 'laundry', 'mechanic'],
+  education: ['school', 'college', 'university', 'academy', 'tuition'],
+};
+
+const ALIAS_TO_CATEGORY = new Map(
+  Object.entries(CATEGORY_ALIASES).flatMap(([category, aliases]) =>
+    aliases.map((alias) => [alias, category]),
+  ),
+);
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -25,6 +52,35 @@ const parseCoordinates = (source) => {
   return { lat, lng };
 };
 
+const buildSearchFilter = (search) => {
+  const lower = search.toLowerCase().replace(/\s+/g, ' ').trim();
+  const tokens = lower
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((token) => token.length >= 2 && !SEARCH_STOP_WORDS.has(token));
+
+  // Every meaningful word must match somewhere (name, description, tags, address,
+  // category or a category alias) — so "mobile repair" is narrower than "mobile".
+  const terms = [...new Set(tokens.length > 0 ? tokens : [lower])];
+
+  const tokenFilters = terms.map((term) => {
+    const regex = new RegExp(escapeRegex(term), 'i');
+    const or = [
+      { name: regex },
+      { description: regex },
+      { tags: regex },
+      { address: regex },
+      { category: regex },
+    ];
+
+    const mapped = ALIAS_TO_CATEGORY.get(term);
+    if (mapped) or.push({ category: mapped });
+
+    return { $or: or };
+  });
+
+  return tokenFilters.length === 1 ? tokenFilters[0] : { $and: tokenFilters };
+};
+
 const findPlaceOr404 = async (id, res) => {
   if (!mongoose.isValidObjectId(id)) {
     res.status(404).json({ success: false, message: 'Place not found' });
@@ -40,7 +96,26 @@ const findPlaceOr404 = async (id, res) => {
   return place;
 };
 
-// GET /api/places?lat=&lng=&radius=&search=&category=&sort=&page=&limit=
+const upsertOsmPlaces = async (places, addedBy = null) => {
+  if (places.length === 0) return 0;
+
+  const result = await Place.bulkWrite(
+    places.map((place) => ({
+      updateOne: {
+        filter: { osmId: place.osmId },
+        update: { $setOnInsert: { ...place, ...(addedBy ? { addedBy } : {}) } },
+        upsert: true,
+      },
+    })),
+    { ordered: false },
+  );
+
+  return result.upsertedCount;
+};
+
+// GET /api/places?lat=&lng=&radius=&search=&category=&sort=&page=&limit=&live=
+// With live=1 the API also queries OpenStreetMap (free, cached) for the keyword/area and
+// stores what it finds, so visitors get real places anywhere — no login required.
 export const getNearbyPlaces = async (req, res) => {
   const center = parseCoordinates(req.query);
   if (!center) {
@@ -52,15 +127,12 @@ export const getNearbyPlaces = async (req, res) => {
   const limit = clamp(Number.parseInt(req.query.limit, 10) || 12, 1, 50);
   const sort = SORT_OPTIONS.includes(req.query.sort) ? req.query.sort : 'distance';
   const category = typeof req.query.category === 'string' ? req.query.category : '';
-  const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
+  const search = typeof req.query.search === 'string' ? req.query.search.trim().slice(0, 100) : '';
+  const wantLive = req.query.live === '1' || req.query.live === 'true';
 
   const filter = {};
   if (category && PLACE_CATEGORIES.includes(category)) filter.category = category;
-
-  if (search) {
-    const regex = new RegExp(escapeRegex(search), 'i');
-    filter.$or = [{ name: regex }, { description: regex }, { tags: regex }, { address: regex }, { category: regex }];
-  }
+  if (search) Object.assign(filter, buildSearchFilter(search));
 
   // distance is in metres because $geoNear is configured with spherical geometry
   const sortStages = {
@@ -71,45 +143,72 @@ export const getNearbyPlaces = async (req, res) => {
     newest: { createdAt: -1, distance: 1 },
   };
 
-  const pipeline = [
-    {
-      $geoNear: {
-        near: { type: 'Point', coordinates: [center.lng, center.lat] },
-        distanceField: 'distance',
-        maxDistance: radiusKm * 1000,
-        spherical: true,
-        key: 'location',
-        query: filter,
+  const runQuery = async () => {
+    const pipeline = [
+      {
+        $geoNear: {
+          near: { type: 'Point', coordinates: [center.lng, center.lat] },
+          distanceField: 'distance',
+          maxDistance: radiusKm * 1000,
+          spherical: true,
+          key: 'location',
+          query: filter,
+        },
       },
-    },
-  ];
+    ];
 
-  if (sortStages[sort]) pipeline.push({ $sort: sortStages[sort] });
+    if (sortStages[sort]) pipeline.push({ $sort: sortStages[sort] });
 
-  pipeline.push(
-    { $skip: (page - 1) * limit },
-    { $limit: limit },
-    {
-      $lookup: {
-        from: 'users',
-        localField: 'addedBy',
-        foreignField: '_id',
-        as: 'addedBy',
-        pipeline: [{ $project: { name: 1 } }],
+    pipeline.push(
+      { $skip: (page - 1) * limit },
+      { $limit: limit },
+      {
+        $lookup: {
+          from: 'users',
+          localField: 'addedBy',
+          foreignField: '_id',
+          as: 'addedBy',
+          pipeline: [{ $project: { name: 1 } }],
+        },
       },
-    },
-    { $unwind: { path: '$addedBy', preserveNullAndEmptyArrays: true } },
-    { $addFields: { distanceKm: { $round: [{ $divide: ['$distance', 1000] }, 1] } } },
-    { $project: { distance: 0, __v: 0 } },
-  );
+      { $unwind: { path: '$addedBy', preserveNullAndEmptyArrays: true } },
+      { $addFields: { distanceKm: { $round: [{ $divide: ['$distance', 1000] }, 1] } } },
+      { $project: { distance: 0, __v: 0 } },
+    );
 
-  const [items, total] = await Promise.all([
-    Place.aggregate(pipeline),
-    Place.countDocuments({
-      ...filter,
-      location: { $geoWithin: { $centerSphere: [[center.lng, center.lat], radiusKm / 6378.1] } },
-    }),
-  ]);
+    const [items, total] = await Promise.all([
+      Place.aggregate(pipeline),
+      Place.countDocuments({
+        ...filter,
+        location: { $geoWithin: { $centerSphere: [[center.lng, center.lat], radiusKm / 6378.1] } },
+      }),
+    ]);
+
+    return { items, total };
+  };
+
+  let { items, total } = await runQuery();
+  let live = null;
+
+  if (wantLive && page === 1 && (search || total < 8)) {
+    live = { source: 'openstreetmap', fetched: 0, imported: 0, error: null };
+
+    try {
+      const fetchedPlaces = search
+        ? await searchOsmPlaces({ lat: center.lat, lng: center.lng, radiusKm, search })
+        : await fetchOsmPlaces({
+            lat: center.lat,
+            lng: center.lng,
+            radiusKm: clamp(radiusKm, 0.5, 3),
+          });
+
+      live.fetched = fetchedPlaces.length;
+      live.imported = await upsertOsmPlaces(fetchedPlaces);
+      if (live.fetched > 0) ({ items, total } = await runQuery());
+    } catch (error) {
+      live.error = error.message || 'OpenStreetMap is busy right now.';
+    }
+  }
 
   res.json({
     success: true,
@@ -119,6 +218,7 @@ export const getNearbyPlaces = async (req, res) => {
       center,
       radiusKm,
       sort,
+      live,
     },
   });
 };
@@ -220,21 +320,7 @@ export const importOsmPlaces = async (req, res) => {
 
   const radiusKm = clamp(toNumber(req.body.radiusKm, 2), 0.3, 10);
   const places = await fetchOsmPlaces({ ...center, radiusKm });
-
-  let imported = 0;
-  if (places.length > 0) {
-    const result = await Place.bulkWrite(
-      places.map((place) => ({
-        updateOne: {
-          filter: { osmId: place.osmId },
-          update: { $setOnInsert: { ...place, addedBy: req.user._id } },
-          upsert: true,
-        },
-      })),
-      { ordered: false },
-    );
-    imported = result.upsertedCount;
-  }
+  const imported = await upsertOsmPlaces(places, req.user._id);
 
   res.json({
     success: true,

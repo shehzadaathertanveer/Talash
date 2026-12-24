@@ -65,7 +65,7 @@ const AreaSearch = ({ onSelect, placeholder = 'Search an area, city or landmarkâ
     <div className="relative">
       <Search
         size={16}
-        className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-zinc-500"
+        className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-mute"
         aria-hidden="true"
       />
       <input
@@ -91,29 +91,29 @@ const AreaSearch = ({ onSelect, placeholder = 'Search an area, city or landmarkâ
       {loading && (
         <Loader2
           size={16}
-          className="absolute top-1/2 right-3.5 -translate-y-1/2 animate-spin text-lime-300"
+          className="absolute top-1/2 right-3.5 -translate-y-1/2 animate-spin text-vermilion"
           aria-hidden="true"
         />
       )}
 
       {showDropdown && (
-        <div className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/95 shadow-2xl shadow-black/50 backdrop-blur-xl">
+        <div className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-lg border-[1.5px] border-ink bg-cream shadow-[4px_4px_0_0_rgb(27_23_18_/_0.85)]">
           {results.length > 0 ? (
-            <ul className="max-h-72 overflow-y-auto py-1.5">
+            <ul className="max-h-72 overflow-y-auto py-1">
               {results.map((item, index) => (
                 <li key={`${item.lat}-${item.lng}-${index}`}>
                   <button
                     type="button"
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => pick(item)}
-                    className="flex w-full items-start gap-2.5 px-3.5 py-2.5 text-left transition hover:bg-white/5"
+                    className="flex w-full cursor-pointer items-start gap-2.5 border-b border-ink/8 px-3.5 py-2.5 text-left transition last:border-b-0 hover:bg-sand"
                   >
-                    <MapPin size={15} className="mt-0.5 shrink-0 text-lime-300" aria-hidden="true" />
+                    <MapPin size={15} className="mt-0.5 shrink-0 text-vermilion" aria-hidden="true" />
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium text-zinc-100">
+                      <span className="block truncate text-sm font-semibold text-ink">
                         {item.name}
                       </span>
-                      <span className="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-zinc-400">
+                      <span className="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-ink-soft">
                         {item.label}
                       </span>
                     </span>
@@ -122,7 +122,7 @@ const AreaSearch = ({ onSelect, placeholder = 'Search an area, city or landmarkâ
               ))}
             </ul>
           ) : (
-            <p className="px-4 py-3 text-xs text-zinc-400">
+            <p className="px-4 py-3 text-xs text-ink-soft">
               {loading ? 'Searchingâ€¦' : error || 'No matching places found. Try a city or area name.'}
             </p>
           )}

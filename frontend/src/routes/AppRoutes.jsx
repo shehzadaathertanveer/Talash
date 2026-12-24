@@ -16,7 +16,7 @@ const Register = lazy(() => import('../pages/Register.jsx'));
 
 const PageLoader = () => (
   <div className="grid min-h-[55vh] place-items-center" role="status" aria-label="Loading page">
-    <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/15 border-t-lime-300" />
+    <div className="h-8 w-8 animate-spin rounded-full border-2 border-ink/15 border-t-vermilion" />
   </div>
 );
 

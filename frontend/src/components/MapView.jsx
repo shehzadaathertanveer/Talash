@@ -5,13 +5,15 @@ import { Link } from 'react-router-dom';
 import 'leaflet/dist/leaflet.css';
 import { getCategory } from '../utils/constants.js';
 import { formatDistance, formatPriceLevel, placeCoords } from '../utils/format.js';
+import { glyphSvg } from '../utils/glyphs.js';
 import BaseTileLayer from './BaseTileLayer.jsx';
+import CategoryIcon from './CategoryIcon.jsx';
 import { Stars } from './StarRating.jsx';
 
 const makePinIcon = (category, active) =>
   L.divIcon({
     className: 'talash-pin',
-    html: `<div class="talash-pin-inner${active ? ' is-active' : ''}" style="--pin:${category.pin}"><span>${category.emoji}</span></div>`,
+    html: `<div class="talash-pin-inner${active ? ' is-active' : ''}" style="--pin:${category.pin}"><span>${glyphSvg(category.value)}</span></div>`,
     iconSize: [36, 46],
     iconAnchor: [18, 44],
     popupAnchor: [0, -40],
@@ -101,11 +103,12 @@ const MapView = ({
           center={[me.lat, me.lng]}
           radius={radiusKm * 1000}
           pathOptions={{
-            color: '#bef264',
-            weight: 1,
-            opacity: 0.6,
-            fillColor: '#bef264',
-            fillOpacity: 0.06,
+            color: '#1f6b60',
+            weight: 1.5,
+            opacity: 0.7,
+            dashArray: '5 6',
+            fillColor: '#1f6b60',
+            fillOpacity: 0.05,
           }}
         />
       ) : null}
@@ -136,8 +139,8 @@ const MapView = ({
                 )}
               </div>
               <div className="talash-popup-meta">
-                <span aria-hidden="true">{category.emoji}</span> {category.short} ·{' '}
-                {formatPriceLevel(place.priceLevel)}
+                <CategoryIcon category={category.value} size={12} className="inline align-[-2px]" />{' '}
+                {category.short} · {formatPriceLevel(place.priceLevel)}
                 {place.distanceKm != null ? ` · ${formatDistance(place.distanceKm)} away` : ''}
               </div>
               <Link to={`/places/${place._id}`} className="talash-popup-link">

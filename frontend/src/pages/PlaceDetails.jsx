@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
+  Compass,
   ExternalLink,
   Loader2,
   MapPin,
@@ -10,6 +11,7 @@ import {
   Tag,
   Trash2,
 } from 'lucide-react';
+import CategoryIcon from '../components/CategoryIcon.jsx';
 import MapView from '../components/MapView.jsx';
 import ReviewForm from '../components/ReviewForm.jsx';
 import { Stars } from '../components/StarRating.jsx';
@@ -26,6 +28,12 @@ import {
 
 const REVIEWS_LIMIT = 50;
 const EMPTY_REVIEWS = { items: [], pagination: null };
+
+const MetaLabel = ({ children }) => (
+  <dt className="font-mono text-[10px] font-medium tracking-[0.14em] text-ink-mute uppercase">
+    {children}
+  </dt>
+);
 
 const PlaceDetailsView = ({ id }) => {
   const { user } = useAuth();
@@ -158,28 +166,28 @@ const PlaceDetailsView = ({ id }) => {
     <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
       <Link
         to="/"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-400 transition hover:text-lime-200"
+        className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium tracking-[0.12em] text-ink-soft uppercase underline decoration-ink/20 decoration-2 underline-offset-4 transition hover:text-ink hover:decoration-vermilion"
       >
-        <ArrowLeft size={16} aria-hidden="true" /> Back to explore
+        <ArrowLeft size={14} aria-hidden="true" /> Back to explore
       </Link>
 
       {status === 'loading' && (
         <div className="mt-6 space-y-5" aria-busy="true" aria-label="Loading place">
-          <div className="h-44 animate-pulse rounded-2xl border border-white/5 bg-white/[0.03]" />
+          <div className="h-44 animate-pulse rounded-xl border-[1.5px] border-ink/10 bg-cream/70" />
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
-            <div className="h-72 animate-pulse rounded-2xl border border-white/5 bg-white/[0.03]" />
-            <div className="h-96 animate-pulse rounded-2xl border border-white/5 bg-white/[0.03]" />
+            <div className="h-72 animate-pulse rounded-xl border-[1.5px] border-ink/10 bg-cream/70" />
+            <div className="h-96 animate-pulse rounded-xl border-[1.5px] border-ink/10 bg-cream/70" />
           </div>
         </div>
       )}
 
       {status === 'error' && (
         <div className="card mt-6 flex flex-col items-center gap-3 px-6 py-16 text-center">
-          <span className="text-4xl" aria-hidden="true">
-            🧭
+          <span className="grid h-12 w-12 place-items-center rounded-lg border-[1.5px] border-ink/20 bg-paper text-ink-soft">
+            <Compass size={22} aria-hidden="true" />
           </span>
-          <h1 className="font-display text-xl font-bold text-white">Place not available</h1>
-          <p className="max-w-sm text-sm leading-relaxed text-zinc-400">{error}</p>
+          <h1 className="font-display text-xl font-bold text-ink">Place not available</h1>
+          <p className="max-w-sm text-sm leading-relaxed text-ink-soft">{error}</p>
           <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
             <button type="button" onClick={handleRetry} className="btn-ghost btn-sm">
               Try again
@@ -212,27 +220,32 @@ const PlaceDetailsView = ({ id }) => {
             {/* Header */}
             <header className="card animate-fade-up relative overflow-hidden p-5 sm:p-7">
               <div
-                className="pointer-events-none absolute -top-20 -right-16 h-56 w-56 rounded-full bg-lime-300/10 blur-3xl"
+                className="pointer-events-none absolute top-0 right-0 h-1.5 w-28 bg-vermilion"
                 aria-hidden="true"
               />
               <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex min-w-0 items-start gap-3.5 sm:gap-4">
                   <span
-                    className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl border text-2xl sm:h-14 sm:w-14 sm:text-3xl ${category.badge}`}
+                    className="grid h-12 w-12 shrink-0 place-items-center rounded-lg border-[1.5px] sm:h-14 sm:w-14"
+                    style={{
+                      color: category.pin,
+                      borderColor: `${category.pin}55`,
+                      backgroundColor: `${category.pin}12`,
+                    }}
                     aria-hidden="true"
                   >
-                    {category.emoji}
+                    <CategoryIcon category={category.value} size={24} />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-semibold tracking-[0.18em] text-lime-300/80 uppercase">
+                    <p className="font-mono text-[10px] font-medium tracking-[0.18em] text-ink-mute uppercase">
                       {category.label}
                     </p>
-                    <h1 className="mt-1 font-display text-2xl leading-tight font-bold tracking-tight text-white sm:text-3xl">
+                    <h1 className="mt-1.5 font-display text-2xl leading-tight font-bold tracking-tight break-words text-ink sm:text-4xl">
                       {place.name}
                     </h1>
                     {place.address ? (
-                      <p className="mt-2 flex items-start gap-1.5 text-sm leading-relaxed text-zinc-400">
-                        <MapPin size={15} className="mt-0.5 shrink-0 text-zinc-500" aria-hidden="true" />
+                      <p className="mt-2 flex items-start gap-1.5 text-sm leading-relaxed text-ink-soft">
+                        <MapPin size={15} className="mt-0.5 shrink-0 text-ink-mute" aria-hidden="true" />
                         <span>{place.address}</span>
                       </p>
                     ) : null}
@@ -244,7 +257,7 @@ const PlaceDetailsView = ({ id }) => {
                     type="button"
                     onClick={handleDeletePlace}
                     disabled={deleting}
-                    className="inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-xl border border-red-400/20 bg-red-400/5 px-3.5 py-2 text-xs font-semibold text-red-300 transition hover:bg-red-400/10 disabled:opacity-50"
+                    className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 self-start rounded-md border-[1.5px] border-vermilion/30 bg-cream px-3.5 py-2 text-xs font-semibold text-vermilion-dark transition hover:bg-vermilion/10 disabled:opacity-50"
                   >
                     {deleting ? (
                       <Loader2 size={14} className="animate-spin" aria-hidden="true" />
@@ -256,25 +269,25 @@ const PlaceDetailsView = ({ id }) => {
                 )}
               </div>
 
-              <div className="relative mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/10 pt-4 text-sm">
+              <div className="relative mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-ink/12 pt-4 text-sm">
                 {hasReviews ? (
                   <span className="inline-flex items-center gap-2">
                     <Stars value={place.rating} size={17} />
-                    <span className="font-display text-lg font-bold text-amber-300">
+                    <span className="font-display text-lg font-bold text-ochre">
                       {Number(place.rating).toFixed(1)}
                     </span>
-                    <span className="text-zinc-400">
+                    <span className="text-ink-soft">
                       ({place.reviewCount} {place.reviewCount === 1 ? 'review' : 'reviews'})
                     </span>
                   </span>
                 ) : (
-                  <span className="text-zinc-400">No reviews yet — be the first to rate it</span>
+                  <span className="text-ink-soft">No reviews yet — be the first to rate it</span>
                 )}
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-semibold text-zinc-200">
+                <span className="inline-flex items-center gap-1.5 rounded border border-ink/20 bg-paper px-2.5 py-1 font-mono text-[11px] font-semibold text-ink">
                   {formatPriceLevel(place.priceLevel)}
                 </span>
                 {place.source === 'osm' && (
-                  <span className="rounded-full border border-sky-400/20 bg-sky-400/10 px-2.5 py-1 text-[11px] font-medium text-sky-200">
+                  <span className="rounded border border-teal/30 bg-teal/10 px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.08em] text-teal uppercase">
                     OpenStreetMap data
                   </span>
                 )}
@@ -283,7 +296,7 @@ const PlaceDetailsView = ({ id }) => {
               {actionError && (
                 <p
                   role="alert"
-                  className="relative mt-4 rounded-xl border border-red-400/25 bg-red-400/10 px-4 py-3 text-sm text-red-200"
+                  className="relative mt-4 rounded-lg border border-vermilion/30 bg-vermilion/10 px-4 py-3 text-sm text-vermilion-dark"
                 >
                   {actionError}
                 </p>
@@ -292,9 +305,9 @@ const PlaceDetailsView = ({ id }) => {
 
             <div className="grid gap-5 sm:gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start">
               {/* Map / directions */}
-              <aside className="order-1 lg:sticky lg:top-20 lg:order-2">
-                <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
-                  <div className="relative isolate h-64 w-full sm:h-80 lg:h-[340px]">
+              <aside className="order-1 lg:sticky lg:top-[5.5rem] lg:order-2">
+                <div className="overflow-hidden rounded-xl border-[1.5px] border-ink bg-cream shadow-[4px_4px_0_0_rgb(27_23_18_/_0.2)]">
+                  <div className="relative isolate h-64 w-full border-b-[1.5px] border-ink/15 sm:h-80 lg:h-[340px]">
                     {coords ? (
                       <MapView
                         center={coords}
@@ -304,12 +317,12 @@ const PlaceDetailsView = ({ id }) => {
                         radiusKm={null}
                       />
                     ) : (
-                      <div className="grid h-full place-items-center text-sm text-zinc-500">
+                      <div className="grid h-full place-items-center text-sm text-ink-mute">
                         No coordinates available
                       </div>
                     )}
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 border-t border-white/10 p-3">
+                  <div className="flex flex-wrap items-center gap-2 p-3">
                     {directionsUrl && (
                       <a
                         href={directionsUrl}
@@ -331,7 +344,7 @@ const PlaceDetailsView = ({ id }) => {
                       </a>
                     )}
                     {coords && (
-                      <span className="ml-auto font-mono text-[11px] text-zinc-500">
+                      <span className="ml-auto font-mono text-[10.5px] text-ink-mute">
                         {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
                       </span>
                     )}
@@ -342,13 +355,13 @@ const PlaceDetailsView = ({ id }) => {
               {/* Details + reviews */}
               <div className="order-2 space-y-5 sm:space-y-6 lg:order-1">
                 <section className="card p-5 sm:p-6">
-                  <h2 className="font-display text-lg font-semibold text-white">About this place</h2>
+                  <h2 className="font-display text-xl font-bold text-ink">About this place</h2>
                   {place.description ? (
-                    <p className="mt-3 text-sm leading-relaxed whitespace-pre-line text-zinc-300">
+                    <p className="mt-3 text-sm leading-relaxed whitespace-pre-line text-ink-soft">
                       {place.description}
                     </p>
                   ) : (
-                    <p className="mt-3 text-sm text-zinc-500">No description has been added yet.</p>
+                    <p className="mt-3 text-sm text-ink-mute">No description has been added yet.</p>
                   )}
 
                   {(place.tags ?? []).length > 0 && (
@@ -360,7 +373,7 @@ const PlaceDetailsView = ({ id }) => {
                         {place.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-zinc-300"
+                            className="rounded border border-ink/10 bg-paper px-2 py-1 font-mono text-[11px] text-ink-soft"
                           >
                             #{tag}
                           </span>
@@ -369,45 +382,37 @@ const PlaceDetailsView = ({ id }) => {
                     </div>
                   )}
 
-                  <dl className="mt-5 grid gap-3 border-t border-white/10 pt-5 text-sm sm:grid-cols-2">
+                  <dl className="mt-5 grid gap-4 border-t border-ink/12 pt-5 text-sm sm:grid-cols-2">
                     {place.address && (
                       <div>
-                        <dt className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
-                          Address
-                        </dt>
-                        <dd className="mt-1 text-zinc-300">{place.address}</dd>
+                        <MetaLabel>Address</MetaLabel>
+                        <dd className="mt-1 text-ink">{place.address}</dd>
                       </div>
                     )}
                     <div>
-                      <dt className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
-                        Phone
-                      </dt>
+                      <MetaLabel>Phone</MetaLabel>
                       <dd className="mt-1">
                         {place.phone ? (
                           <a
                             href={`tel:${place.phone}`}
-                            className="inline-flex items-center gap-1.5 font-medium text-lime-300 hover:text-lime-200"
+                            className="inline-flex items-center gap-1.5 font-medium text-vermilion-dark hover:underline"
                           >
                             <Phone size={13} aria-hidden="true" /> {place.phone}
                           </a>
                         ) : (
-                          <span className="text-zinc-500">Not provided</span>
+                          <span className="text-ink-mute">Not provided</span>
                         )}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
-                        Added by
-                      </dt>
-                      <dd className="mt-1 text-zinc-300">
+                      <MetaLabel>Added by</MetaLabel>
+                      <dd className="mt-1 text-ink">
                         {place.addedBy?.name ?? 'TALASH community'}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
-                        Price level
-                      </dt>
-                      <dd className="mt-1 text-zinc-300">{formatPriceLevel(place.priceLevel)}</dd>
+                      <MetaLabel>Price level</MetaLabel>
+                      <dd className="mt-1 text-ink">{formatPriceLevel(place.priceLevel)}</dd>
                     </div>
                   </dl>
                 </section>
@@ -415,10 +420,10 @@ const PlaceDetailsView = ({ id }) => {
                 {/* Write / edit review */}
                 {user ? (
                   <section className="card p-5 sm:p-6">
-                    <h2 className="font-display text-lg font-semibold text-white">
+                    <h2 className="font-display text-xl font-bold text-ink">
                       {myReview ? 'Your review' : 'Write a review'}
                     </h2>
-                    <p className="mt-1 text-sm text-zinc-400">
+                    <p className="mt-1 text-sm text-ink-soft">
                       {myReview
                         ? 'Update your rating or comment anytime, or remove it.'
                         : 'Been here? Help others by sharing what you tried.'}
@@ -434,10 +439,10 @@ const PlaceDetailsView = ({ id }) => {
                 ) : (
                   <section className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                     <div>
-                      <h2 className="font-display text-lg font-semibold text-white">
+                      <h2 className="font-display text-xl font-bold text-ink">
                         Been here? Rate it.
                       </h2>
-                      <p className="mt-1 text-sm text-zinc-400">
+                      <p className="mt-1 text-sm text-ink-soft">
                         Log in to leave a review and help others discover this place.
                       </p>
                     </div>
@@ -463,16 +468,16 @@ const PlaceDetailsView = ({ id }) => {
                 {/* Reviews list */}
                 <section className="card p-5 sm:p-6">
                   <div className="flex items-center justify-between gap-3">
-                    <h2 className="font-display text-lg font-semibold text-white">
+                    <h2 className="font-display text-xl font-bold text-ink">
                       Reviews
-                      <span className="ml-2 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs font-medium text-zinc-300">
+                      <span className="ml-2 rounded border border-ink/15 bg-paper px-2 py-0.5 font-mono text-xs font-medium text-ink-soft">
                         {place.reviewCount}
                       </span>
                     </h2>
                   </div>
 
                   {reviews.items.length === 0 ? (
-                    <p className="mt-4 rounded-xl border border-dashed border-white/10 px-4 py-8 text-center text-sm text-zinc-500">
+                    <p className="mt-4 rounded-lg border border-dashed border-ink/20 px-4 py-8 text-center text-sm text-ink-mute">
                       No reviews yet. Be the first to share your experience.
                     </p>
                   ) : (
@@ -483,27 +488,27 @@ const PlaceDetailsView = ({ id }) => {
                         return (
                           <li
                             key={review._id}
-                            className={`rounded-xl border p-4 ${
+                            className={`rounded-lg border p-4 ${
                               isMine
-                                ? 'border-lime-300/25 bg-lime-300/[0.04]'
-                                : 'border-white/10 bg-white/[0.02]'
+                                ? 'border-vermilion/30 bg-vermilion/[0.04]'
+                                : 'border-ink/12 bg-paper/60'
                             }`}
                           >
                             <div className="flex items-start justify-between gap-3">
                               <div className="flex min-w-0 items-center gap-2.5">
-                                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/[0.07] text-xs font-bold text-zinc-200">
+                                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-[1.5px] border-ink bg-ink font-mono text-[11px] font-semibold text-cream">
                                   {initials(review.user?.name)}
                                 </span>
                                 <div className="min-w-0">
-                                  <p className="truncate text-sm font-semibold text-zinc-100">
+                                  <p className="truncate text-sm font-semibold text-ink">
                                     {review.user?.name ?? 'TALASH user'}
                                     {isMine && (
-                                      <span className="ml-2 rounded-full bg-lime-300/15 px-1.5 py-0.5 text-[10px] font-semibold text-lime-200">
+                                      <span className="ml-2 rounded bg-vermilion px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-wide text-cream uppercase">
                                         You
                                       </span>
                                     )}
                                   </p>
-                                  <p className="mt-0.5 text-[11px] text-zinc-500">
+                                  <p className="mt-0.5 text-[11px] text-ink-mute">
                                     {timeAgo(review.createdAt)}
                                     {review.updatedAt !== review.createdAt ? ' · edited' : ''}
                                   </p>
@@ -511,13 +516,13 @@ const PlaceDetailsView = ({ id }) => {
                               </div>
                               <div className="flex shrink-0 items-center gap-1.5">
                                 <Stars value={review.rating} size={13} />
-                                <span className="text-xs font-semibold text-amber-300">
+                                <span className="text-xs font-semibold text-ochre">
                                   {review.rating}
                                 </span>
                               </div>
                             </div>
                             {review.comment ? (
-                              <p className="mt-3 text-sm leading-relaxed whitespace-pre-line text-zinc-300">
+                              <p className="mt-3 text-sm leading-relaxed whitespace-pre-line text-ink-soft">
                                 {review.comment}
                               </p>
                             ) : null}
@@ -528,7 +533,7 @@ const PlaceDetailsView = ({ id }) => {
                   )}
 
                   {reviewsError && (
-                    <p role="alert" className="mt-3 text-xs text-red-300">
+                    <p role="alert" className="mt-3 text-xs text-vermilion-dark">
                       {reviewsError}
                     </p>
                   )}

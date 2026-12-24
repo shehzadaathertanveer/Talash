@@ -60,7 +60,7 @@ const ReviewForm = ({ placeId, myReview, onSaved, onDeleted }) => {
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-400/25 bg-red-400/10 px-4 py-3 text-sm text-red-200"
+          className="rounded-lg border border-vermilion/30 bg-vermilion/10 px-4 py-3 text-sm text-vermilion-dark"
         >
           {error}
         </div>
@@ -68,7 +68,7 @@ const ReviewForm = ({ placeId, myReview, onSaved, onDeleted }) => {
       {message && (
         <div
           role="status"
-          className="rounded-xl border border-lime-300/25 bg-lime-300/10 px-4 py-3 text-sm text-lime-200"
+          className="rounded-lg border border-teal/25 bg-teal/[0.07] px-4 py-3 text-sm text-teal"
         >
           {message}
         </div>
@@ -76,14 +76,17 @@ const ReviewForm = ({ placeId, myReview, onSaved, onDeleted }) => {
 
       <div className="flex flex-wrap items-center gap-3">
         <StarPicker value={rating} onChange={setRating} />
-        <span className="text-sm text-zinc-400">
+        <span className="text-sm text-ink-soft">
           {rating ? `${rating} / 5` : 'Tap the stars to rate'}
         </span>
       </div>
 
       <div>
         <label className="label" htmlFor="review-comment">
-          Your experience <span className="font-normal text-zinc-500 normal-case">(optional)</span>
+          Your experience{' '}
+          <span className="ml-1 font-sans text-[11px] font-normal tracking-normal text-ink-mute normal-case">
+            (optional)
+          </span>
         </label>
         <textarea
           id="review-comment"
@@ -112,7 +115,7 @@ const ReviewForm = ({ placeId, myReview, onSaved, onDeleted }) => {
             type="button"
             onClick={handleDelete}
             disabled={submitting || deleting}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-red-400/20 bg-red-400/5 px-4 py-2.5 text-sm font-semibold text-red-300 transition hover:bg-red-400/10 disabled:opacity-50"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border-[1.5px] border-vermilion/30 bg-cream px-4 py-2.5 text-sm font-semibold text-vermilion-dark transition hover:bg-vermilion/10 disabled:opacity-50"
           >
             {deleting ? (
               <Loader2 size={15} className="animate-spin" aria-hidden="true" />

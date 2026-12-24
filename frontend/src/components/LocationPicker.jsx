@@ -2,11 +2,12 @@ import { useEffect } from 'react';
 import L from 'leaflet';
 import { MapContainer, Marker, useMap, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
+import { glyphSvg } from '../utils/glyphs.js';
 import BaseTileLayer from './BaseTileLayer.jsx';
 
 const pickIcon = L.divIcon({
   className: 'talash-pin',
-  html: '<div class="talash-pin-inner is-active" style="--pin:#bef264"><span>📍</span></div>',
+  html: `<div class="talash-pin-inner is-active" style="--pin:#1b1712"><span>${glyphSvg('other')}</span></div>`,
   iconSize: [36, 46],
   iconAnchor: [18, 44],
 });

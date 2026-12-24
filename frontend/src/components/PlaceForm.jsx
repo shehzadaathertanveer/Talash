@@ -14,6 +14,12 @@ const INITIAL_FORM = {
   description: '',
 };
 
+const Optional = () => (
+  <span className="ml-1 font-sans text-[11px] font-normal tracking-normal text-ink-mute normal-case">
+    (optional)
+  </span>
+);
+
 const PlaceForm = ({ coords, onCreated }) => {
   const [form, setForm] = useState(INITIAL_FORM);
   const [error, setError] = useState('');
@@ -63,7 +69,7 @@ const PlaceForm = ({ coords, onCreated }) => {
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-400/25 bg-red-400/10 px-4 py-3 text-sm text-red-200"
+          className="rounded-lg border border-vermilion/30 bg-vermilion/10 px-4 py-3 text-sm text-vermilion-dark"
         >
           {error}
         </div>
@@ -95,15 +101,15 @@ const PlaceForm = ({ coords, onCreated }) => {
             onChange={update('category')}
           >
             {PLACE_CATEGORIES.map((category) => (
-              <option key={category.value} value={category.value} className="bg-zinc-900">
-                {category.emoji} {category.label}
+              <option key={category.value} value={category.value}>
+                {category.label}
               </option>
             ))}
           </select>
         </div>
         <div>
           <label className="label" htmlFor="place-address">
-            Address <span className="font-normal text-zinc-500 normal-case">(optional)</span>
+            Address <Optional />
           </label>
           <input
             id="place-address"
@@ -125,17 +131,17 @@ const PlaceForm = ({ coords, onCreated }) => {
               type="button"
               aria-pressed={Number(form.priceLevel) === level}
               onClick={() => setForm((prev) => ({ ...prev, priceLevel: level }))}
-              className={`rounded-xl border px-2 py-2.5 text-sm font-semibold transition ${
+              className={`cursor-pointer rounded-lg border-[1.5px] px-2 py-2.5 font-mono text-sm font-semibold transition ${
                 Number(form.priceLevel) === level
-                  ? 'border-lime-300/60 bg-lime-300/15 text-lime-200'
-                  : 'border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/20 hover:text-zinc-200'
+                  ? 'border-ink bg-ink text-paper'
+                  : 'border-ink/20 bg-paper text-ink-soft hover:border-ink/60 hover:text-ink'
               }`}
             >
               {'$'.repeat(level)}
             </button>
           ))}
         </div>
-        <p className="mt-1.5 text-xs text-zinc-500">
+        <p className="mt-1.5 text-xs text-ink-mute">
           {PRICE_LABELS[Number(form.priceLevel)] ?? PRICE_LABELS[1]} — $ is a street stall, $$$$ is a
           luxury spot.
         </p>
@@ -143,7 +149,7 @@ const PlaceForm = ({ coords, onCreated }) => {
 
       <div>
         <label className="label" htmlFor="place-tags">
-          Search keywords <span className="font-normal text-zinc-500 normal-case">(optional)</span>
+          Search keywords <Optional />
         </label>
         <input
           id="place-tags"
@@ -152,7 +158,7 @@ const PlaceForm = ({ coords, onCreated }) => {
           value={form.tags}
           onChange={update('tags')}
         />
-        <p className="mt-1.5 text-xs text-zinc-500">
+        <p className="mt-1.5 text-xs leading-relaxed text-ink-mute">
           Comma-separated. These help people find this place — add the dishes or services it is
           famous for.
         </p>
@@ -161,7 +167,7 @@ const PlaceForm = ({ coords, onCreated }) => {
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="place-phone">
-            Phone <span className="font-normal text-zinc-500 normal-case">(optional)</span>
+            Phone <Optional />
           </label>
           <input
             id="place-phone"
@@ -176,7 +182,7 @@ const PlaceForm = ({ coords, onCreated }) => {
 
       <div>
         <label className="label" htmlFor="place-description">
-          Description <span className="font-normal text-zinc-500 normal-case">(optional)</span>
+          Description <Optional />
         </label>
         <textarea
           id="place-description"
