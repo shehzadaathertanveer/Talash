@@ -1,12 +1,10 @@
-export const formatPrice = (price) => {
-  const value = Number(price) || 0;
-  if (value === 0) return 'Free';
+export const formatPriceLevel = (level) => '$'.repeat(Math.min(4, Math.max(1, Number(level) || 2)));
 
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0,
-  }).format(value);
+export const formatDistance = (km) => {
+  const value = Number(km);
+  if (!Number.isFinite(value)) return '';
+  if (value < 1) return `${Math.round(value * 1000)} m`;
+  return `${value < 10 ? value.toFixed(1) : Math.round(value)} km`;
 };
 
 export const timeAgo = (date) => {
@@ -31,9 +29,17 @@ export const timeAgo = (date) => {
 };
 
 export const initials = (name = '') =>
-  name
+  String(name)
     .trim()
     .split(/\s+/)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? '')
     .join('') || '?';
+
+// Place coordinates are GeoJSON [lng, lat] — convert to Leaflet-friendly { lat, lng }
+export const placeCoords = (place) => {
+  const coords = place?.location?.coordinates;
+  if (!Array.isArray(coords) || coords.length !== 2) return null;
+  const [lng, lat] = coords;
+  return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+};

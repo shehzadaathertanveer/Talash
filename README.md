@@ -1,37 +1,82 @@
-# TALASH — Find it. Fast.
+# TALASH — Find anything nearby
 
-A full-stack **MERN** search & listings platform: post anything (electronics, cars, property, jobs…), search it, and discover what's around you.
+**TALASH** is a free, open-data **hyperlocal discovery** app. You are somewhere new and want
+something — a shappata role, a pharmacy, a mobile repair shop, a tailor — TALASH shows every
+matching place within your chosen radius on a live map, with real ratings and reviews, sortable by
+distance, rating, popularity, price or newest.
+
+Built with the **MERN** stack and **zero paid APIs**: maps, place data, area search and geocoding
+all run on free / open-source services.
 
 ```
 TALASH/
-├── frontend/   # React 19 + Vite 8 + Tailwind CSS 4 + React Router 7 + Axios
+├── frontend/   # React 19 + Vite 8 + Tailwind CSS 4 + React Router 7 + Leaflet + Axios
 └── backend/    # Node.js + Express 5 + MongoDB (Mongoose 9) + JWT auth + bcrypt
 ```
+
+## Features
+
+- **Nearby geo search** — MongoDB `2dsphere` `$geoNear` within 1–50 km of any point on Earth.
+- **Keyword search** — matches name, description, tags, address and category
+  (try `shappata role`, `pharmacy`, `mobile repair`, `coffee`).
+- **Category filters** — food, cafés, grocery, pharmacy, health, electronics, fashion, furniture,
+  services, education, other.
+- **Sorting** — nearest first, top rated, most reviewed, price low→high, price high→low, newest.
+- **Live map** — Leaflet with free Esri Dark Gray Canvas tiles (automatic OpenTopoMap fallback),
+  custom category pins, search-radius circle, "you are here" dot, map popups and mobile List / Map
+  switch.
+- **Anywhere on Earth** — browser geolocation on load (with friendly fallback), a free area / city
+  search bar (Photon → Nominatim) and reverse geocoding to name your current area.
+- **Import nearby from OpenStreetMap** — logged-in users can pull real shops and amenities around
+  them from public Overpass mirrors (tried in order for reachability), cached in memory and MongoDB
+  so each area is fetched once.
+- **Places** — add a place with a Leaflet map picker (tap / drag pin), edit-free simple form, delete
+  your own places; imported places remember their source.
+- **Reviews & ratings** — 1–5 stars, one review per user per place (post, update, delete), live
+  average rating + review count kept in sync; paginated review list.
+- **Accounts** — JWT auth (register, log in, session restore, protected routes).
+- **Fully responsive dark UI** — mobile-first layout with a bottom-friendly list/map switch,
+  horizontally scrollable category pills, desktop split list + sticky map, accessible labels and
+  focus states.
+
+## Free services (no API keys, no billing)
+
+| Purpose | Providers (automatic fallback) | Caching |
+| --- | --- | --- |
+| Place discovery | OpenStreetMap Overpass mirrors: `maps.mail.ru`, `overpass-api.de`, `overpass.kumi.systems`, `overpass.private.coffee` | 10 min memory + MongoDB |
+| Area search | Photon (komoot) → Nominatim (OpenStreetMap) | 10 min |
+| Reverse geocoding | Photon → Nominatim | 30 min |
+| Map tiles | Esri Dark Gray Canvas (free, no key) → OpenTopoMap fallback | Browser cache |
+
+Every upstream call has a timeout and falls back to the next provider, so the app keeps working
+from different networks and regions. No ads, no tracking, no paid APIs.
 
 ## Architecture
 
 **Frontend** (`frontend/src`)
 
 ```
-components/   Navbar, Footer, ListingCard, ListingForm, Icons
+components/   Navbar, Footer, AreaSearch, BaseTileLayer, MapView, LocationPicker,
+              PlaceCard, PlaceForm, ReviewForm, StarRating
 context/      AuthContext (session state) + auth.context
-hooks/        useAuth
+hooks/        useAuth, useGeolocation
 layouts/      MainLayout, AuthLayout
-pages/        Home, Login, Register, Dashboard, NotFound
-routes/       AppRoutes, ProtectedRoute
-services/     api (axios instance + JWT interceptor), auth.service, listing.service
-utils/        constants (categories), format (price, timeAgo, initials)
+pages/        Home, PlaceDetails, AddPlace, Dashboard, Login, Register, NotFound
+routes/       AppRoutes (lazy-loaded routes + Suspense), ProtectedRoute
+services/     api (axios + JWT interceptor + error helper), auth.service,
+              place.service, geo.service
+utils/        constants (categories, sort, radius, tile sources), format
 ```
 
 **Backend** (`backend/src`)
 
 ```
 config/       env.js (env validation), db.js (Mongo connection)
-models/       User.js, Listing.js (Mongoose schemas)
-controllers/  auth.controller.js, listing.controller.js
-routes/       auth.routes.js, listing.routes.js, index.js
-middleware/   auth.middleware.js (JWT protect), error.middleware.js (404 + central errors)
-utils/        generateToken.js
+models/       User, Place (GeoJSON + 2dsphere + sparse osmId), Review (unique per user/place)
+controllers/  auth, place (geo search, CRUD, OSM import), review (upsert/delete), geo
+routes/       auth, place, review, geo, index
+middleware/   auth.middleware (JWT protect), error.middleware (404 + central errors)
+utils/        generateToken, recalculatePlaceRating, osm (Overpass), geocode (Photon/Nominatim), cache
 app.js        Express app (cors, json, routes, error handlers)
 server.js     HTTP server + graceful shutdown
 seed.js       Demo data seeder
@@ -39,7 +84,7 @@ seed.js       Demo data seeder
 
 ## Getting started
 
-Prerequisites: **Node.js 22+**, **MongoDB** running locally on `27017` (or a MongoDB Atlas URI).
+Prerequisites: **Node.js 22+** and **MongoDB** running locally on `27017` (or a MongoDB Atlas URI).
 
 ### 1. Backend
 
@@ -47,7 +92,7 @@ Prerequisites: **Node.js 22+**, **MongoDB** running locally on `27017` (or a Mon
 cd backend
 npm install
 # .env is already created — copy .env.example and edit values for your machine
-npm run seed     # optional: demo account + 9 sample listings (wipes the DB)
+npm run seed     # demo users, 12 Lahore places + 25 reviews (wipes places/users/reviews)
 npm run dev      # http://localhost:5050
 ```
 
@@ -73,26 +118,52 @@ npm run dev      # http://localhost:5174
 Vite proxies `/api` → `http://localhost:5050`, so no CORS setup is needed in development.
 To point at a different API, create `frontend/.env` with `VITE_API_URL=https://your-api.example.com/api`.
 
-**Demo login (after seeding):** `demo@talash.app` / `talash1234`
+> Ports: the backend uses **5050** and the frontend uses **5174** (`strictPort: true` so Vite fails
+> loudly instead of silently picking another port).
+
+**Demo login (after seeding):** `demo@talash.app` / `talash1234` (tap the demo hint on the login
+page to fill it).
 
 ## API
 
 Base URL: `http://localhost:5050/api`
 
-| Method   | Endpoint         | Auth   | Description                                                 |
-| -------- | ---------------- | ------ | ----------------------------------------------------------- |
-| `GET`    | `/health`        | –      | Service + database status                                   |
-| `POST`   | `/auth/register` | –      | Create account → `{ user, token }`                          |
-| `POST`   | `/auth/login`    | –      | Log in → `{ user, token }`                                  |
-| `GET`    | `/auth/me`       | Bearer | Current user                                                |
-| `GET`    | `/listings`      | –      | Open listings. Query: `search`, `category`, `page`, `limit` |
-| `GET`    | `/listings/mine` | Bearer | Listings owned by the current user                          |
-| `GET`    | `/listings/:id`  | –      | Single listing                                              |
-| `POST`   | `/listings`      | Bearer | Create listing `{ title, description, category, price, location }` |
-| `DELETE` | `/listings/:id`  | Bearer | Delete own listing                                          |
+| Method | Endpoint | Auth | Description |
+| --- | --- | --- | --- |
+| `GET` | `/health` | – | Service + database status |
+| `POST` | `/auth/register` | – | Create account → `{ user, token }` |
+| `POST` | `/auth/login` | – | Log in → `{ user, token }` |
+| `GET` | `/auth/me` | Bearer | Current user |
+| `GET` | `/geo/search?q=` | – | Area / city autocomplete (Photon → Nominatim) |
+| `GET` | `/geo/reverse?lat=&lng=` | – | Human-readable area name for coordinates |
+| `GET` | `/places` | – | Nearby places. Query: `lat`, `lng`, `radius` (0.5–50 km), `search`, `category`, `sort` (`distance`\|`rating`\|`reviews`\|`price_asc`\|`price_desc`\|`newest`), `page`, `limit` (max 50) → `{ items, pagination, center, radiusKm, sort }` |
+| `GET` | `/places/mine` | Bearer | Places added by the current user |
+| `POST` | `/places/import-osm` | Bearer | Import nearby POIs from OpenStreetMap `{ lat, lng, radiusKm }` (clamped 0.3–10 km) → `{ fetched, imported, alreadyKnown }` |
+| `GET` | `/places/:id` | – | Single place with `addedBy.name` |
+| `POST` | `/places` | Bearer | Create place `{ name, description?, category, priceLevel (1–4), address?, phone?, tags?, lat, lng }` |
+| `DELETE` | `/places/:id` | Bearer | Delete own place (and its reviews) |
+| `GET` | `/places/:placeId/reviews?page=&limit=` | – | Paginated reviews (newest first) with author name |
+| `POST` | `/places/:placeId/reviews` | Bearer | Create or update your review `{ rating (1–5), comment? }` → `{ review, place: { rating, reviewCount } }` |
+| `DELETE` | `/places/:placeId/reviews/:reviewId` | Bearer | Delete your own review → `{ id, place: { rating, reviewCount } }` |
 
 Protected routes expect `Authorization: Bearer <token>`.
 Responses follow `{ success: true, data }` or `{ success: false, message, errors? }`.
+
+### Data notes
+
+- Coordinates are stored as GeoJSON: `location: { type: 'Point', coordinates: [lng, lat] }`.
+- `2dsphere` + `{ osmId: 1 }` unique sparse + `{ rating: -1, reviewCount: -1 }` indexes are created
+  by Mongoose. The seeder uses `deleteMany` + `syncIndexes()` (never `dropDatabase`) so indexes stay.
+- Imported places have `source: 'osm'` and a unique `osmId` (e.g. `node/123`), so re-importing is
+  idempotent. User-added places have `source: 'user'` and `addedBy` set.
+
+## Verification
+
+```bash
+cd frontend
+npm run lint     # oxlint — 0 warnings
+npm run build    # production build → dist/ (route-level code splitting)
+```
 
 ## Production build
 
@@ -101,4 +172,6 @@ cd frontend && npm run build     # → frontend/dist (static site)
 cd backend && npm start          # requires NODE_ENV=production on a server, serves JSON API
 ```
 
-Deploy `frontend/dist` to any static host (Vercel, Netlify, Nginx) and `backend` to a Node host (Render, Railway, VPS) with `CLIENT_URL` set to the frontend origin.
+Deploy `frontend/dist` to any static host (Vercel, Netlify, Nginx) and `backend` to a Node host
+(Render, Railway, VPS) with `CLIENT_URL` set to the frontend origin. For HTTPS deployments the
+browser Geolocation API works out of the box; visitors can always search any area instead.

@@ -1,17 +1,20 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.js';
 import { getApiError } from '../services/api.js';
 
 const Register = () => {
-  const { register } = useAuth();
+  const { user, register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const update = (field) => (event) => setForm((prev) => ({ ...prev, [field]: event.target.value }));
+
+  if (user) return <Navigate to={location.state?.from ?? '/dashboard'} replace />;
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -41,7 +44,7 @@ const Register = () => {
         email: form.email.trim(),
         password: form.password,
       });
-      navigate('/dashboard', { replace: true });
+      navigate(location.state?.from ?? '/dashboard', { replace: true });
     } catch (err) {
       setError(getApiError(err, 'Unable to create your account.'));
     } finally {
@@ -52,7 +55,9 @@ const Register = () => {
   return (
     <div className="card p-7 sm:p-8">
       <h1 className="font-display text-2xl font-bold tracking-tight text-white">Join TALASH</h1>
-      <p className="mt-2 text-sm text-zinc-400">Create a free account and start posting in seconds.</p>
+      <p className="mt-2 text-sm text-zinc-400">
+        Create a free account to add places, import nearby shops and review what you try.
+      </p>
 
       {error && (
         <div
@@ -131,7 +136,11 @@ const Register = () => {
 
       <p className="mt-6 text-center text-sm text-zinc-400">
         Already have an account?{' '}
-        <Link to="/login" className="font-semibold text-lime-300 hover:text-lime-200">
+        <Link
+          to="/login"
+          state={location.state}
+          className="font-semibold text-lime-300 hover:text-lime-200"
+        >
           Log in
         </Link>
       </p>

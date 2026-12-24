@@ -4,6 +4,7 @@
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Sora', 'Inter', ui-sans-serif, system-ui, sans-serif;
   --animate-fade-up: fade-up 0.5s ease-out both;
+  --animate-pin-drop: pin-drop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 
   @keyframes fade-up {
     from {
@@ -15,25 +16,53 @@
       transform: translateY(0);
     }
   }
+
+  @keyframes pin-drop {
+    from {
+      opacity: 0;
+      transform: translateY(-14px) scale(0.85);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    @apply bg-zinc-950 font-sans text-zinc-100 antialiased;
+    @apply overflow-x-hidden bg-zinc-950 font-sans text-zinc-100 antialiased;
   }
 
   ::selection {
     @apply bg-lime-300 text-zinc-950;
+  }
+
+  select.input {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+    padding-right: 2.4rem;
+  }
+
+  select.input option {
+    @apply bg-zinc-900 text-zinc-100;
   }
 }
 
 @layer components {
   .input {
     @apply w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-500 focus:border-lime-300/60 focus:bg-white/[0.07] focus:ring-2 focus:ring-lime-300/20;
+  }
+
+  .input-sm {
+    @apply rounded-lg px-3 py-2 text-[13px];
   }
 
   .label {
@@ -45,14 +74,226 @@
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-zinc-100 transition hover:border-white/20 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-300/50 disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-zinc-100 transition hover:border-white/20 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-300/50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .btn-sm {
+    @apply rounded-lg px-3 py-2 text-xs;
   }
 
   .card {
     @apply rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-sm;
   }
 
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-zinc-400 transition hover:border-white/20 hover:text-zinc-100;
+  }
+
+  .chip-active {
+    @apply border-lime-300/50 bg-lime-300/15 text-lime-200 hover:border-lime-300/60 hover:text-lime-100;
+  }
+
   .text-gradient {
     @apply bg-linear-to-r from-lime-200 via-lime-300 to-emerald-300 bg-clip-text text-transparent;
   }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
+
+/* ---------- Leaflet map theming (free Esri / OpenTopoMap tiles) ----------
+   Leaflet's stylesheet is loaded with the lazy map chunk, after this file, so map
+   overrides use a higher specificity than Leaflet's own single-class selectors. */
+
+body .leaflet-container {
+  background: #18181b;
+  font-family: inherit;
+}
+
+.leaflet-div-icon.talash-pin,
+.leaflet-div-icon.talash-user-dot-wrap {
+  background: transparent;
+  border: 0;
+}
+
+.talash-pin-inner {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: #18181b;
+  border: 2px solid var(--pin, #bef264);
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.45);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.talash-pin-inner > span {
+  transform: rotate(45deg);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.talash-pin-inner:hover {
+  transform: rotate(-45deg) scale(1.12);
+}
+
+.talash-pin-inner.is-active {
+  transform: rotate(-45deg) scale(1.2);
+  background: #27272a;
+  border-color: var(--pin, #bef264);
+  box-shadow:
+    0 0 0 4px rgb(190 242 100 / 0.35),
+    0 10px 22px rgb(0 0 0 / 0.5);
+}
+
+.talash-user-dot-wrap {
+  background: transparent;
+  border: 0;
+}
+
+.talash-user-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #38bdf8;
+  border: 3px solid #0c4a6e;
+  box-shadow:
+    0 0 0 5px rgb(56 189 248 / 0.25),
+    0 0 16px rgb(56 189 248 / 0.7);
+}
+
+.leaflet-container .leaflet-popup-content-wrapper {
+  background: #18181b;
+  color: #f4f4f5;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.55);
+}
+
+.leaflet-container .leaflet-popup-content {
+  margin: 12px 14px;
+  line-height: 1.45;
+  font-size: 13px;
+  color: #f4f4f5;
+}
+
+/* Leaflet gives every paragraph inside a popup a 17px margin — reset it */
+.leaflet-container .leaflet-popup-content p {
+  margin: 0;
+}
+
+.leaflet-container .leaflet-popup-tip {
+  background: #18181b;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow: none;
+}
+
+.leaflet-container .leaflet-popup .leaflet-popup-close-button {
+  color: #a1a1aa;
+  top: 5px;
+  right: 5px;
+  width: 24px;
+  height: 24px;
+  padding: 4px 0 0;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.leaflet-container .leaflet-popup a.leaflet-popup-close-button:hover {
+  color: #f4f4f5;
+}
+
+.talash-popup {
+  min-width: 12rem;
+  max-width: 15rem;
+  color: #f4f4f5;
+}
+
+.talash-popup-title {
+  padding-right: 1.25rem;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #ffffff;
+}
+
+.talash-popup-rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #a1a1aa;
+}
+
+.talash-popup-rating strong {
+  font-weight: 600;
+  color: #fcd34d;
+}
+
+.talash-popup-meta {
+  margin-top: 5px;
+  font-size: 12px;
+  color: #a1a1aa;
+}
+
+.leaflet-container a.talash-popup-link {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #bef264;
+  text-decoration: none;
+}
+
+.leaflet-container a.talash-popup-link:hover {
+  color: #ecfccb;
+}
+
+.leaflet-control-attribution {
+  background: rgb(9 9 11 / 0.72) !important;
+  color: #a1a1aa !important;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-top-left-radius: 8px;
+}
+
+.leaflet-control-attribution a {
+  color: #d9f99d !important;
+}
+
+.leaflet-bar {
+  border: 1px solid rgb(255 255 255 / 0.1) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.4) !important;
+}
+
+.leaflet-bar a,
+.leaflet-bar a:hover {
+  background: #18181b !important;
+  color: #e4e4e7 !important;
+  border-bottom-color: rgb(255 255 255 / 0.1) !important;
+}
+
+.leaflet-bar a:last-child {
+  border-bottom: 0 !important;
+}
+
+.leaflet-bar a:hover {
+  background: #27272a !important;
+}
+
+
